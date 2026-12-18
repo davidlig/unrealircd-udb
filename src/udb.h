@@ -14,7 +14,6 @@
 #define UDB_VERSION "4.0.0-rc4"
 #define UDB_PROTOCOL_HEL "4"
 
-/* Block Identifiers */
 #define UDB_BLOCK_NICKS 'N'
 #define UDB_BLOCK_CHANNELS 'C'
 #define UDB_BLOCK_IPS 'I'
@@ -24,80 +23,69 @@
 
 #define UDB_NUM_BLOCKS 6
 
-/* Sub-record Keys */
+#define NKEY_ACCESS "access"
+#define NKEY_PASS "pass"
+#define NKEY_VHOST "vhost"
+#define NKEY_FORBID "forbid"
+#define NKEY_SUSPEND "suspend"
+#define NKEY_OPER "oper"
+#define NKEY_MODES "modes" /* Profile user modes (never +o) */
+#define NKEY_SNOMASKS "snomasks"
+#define NKEY_SWHOIS "swhois"
 
-/* Nick sub-records: N::<nick>::<key> <value> */
-#define NKEY_ACCESS "access"	 /* IP/CIDR access restriction */
-#define NKEY_PASS "pass"		 /* Password hash */
-#define NKEY_VHOST "vhost"		 /* Virtual host */
-#define NKEY_FORBID "forbid"	 /* Forbidden nick (value = reason) */
-#define NKEY_SUSPEND "suspend"	 /* Suspended nick (value = reason) */
-#define NKEY_OPER "oper"		 /* Operclass name string (e.g. "locop", "netadmin-with-override") */
-#define NKEY_MODES "modes"		 /* Profile user modes (never +o) */
-#define NKEY_SNOMASKS "snomasks" /* Desired snomask expression */
-#define NKEY_SWHOIS "swhois"	 /* Custom SWHOIS line */
+#define CKEY_FOUNDER "founder"
+#define CKEY_MODES "modes"
+#define CKEY_TOPIC "topic"
+#define CKEY_ACCESS "access"
+#define CKEY_FORBID "forbid"
+#define CKEY_SUSPEND "suspend"
+#define CKEY_OPTIONS "options"
 
-/* Channel sub-records: C::<#chan>::<key> <value> */
-#define CKEY_FOUNDER "founder" /* Founder nick */
-#define CKEY_MODES "modes"	   /* Locked channel modes */
-#define CKEY_TOPIC "topic"	   /* Persistent topic */
-#define CKEY_ACCESS "access"   /* Access list (has sub-records per nick) */
-#define CKEY_FORBID "forbid"   /* Forbidden channel (value = reason) */
-#define CKEY_SUSPEND "suspend" /* Suspended channel (value = reason) */
-#define CKEY_OPTIONS "options" /* Channel option flags (*N) */
+#define IKEY_CLONES "clones"
+#define IKEY_NOLINES "nolines"
+#define IKEY_HOST "host" /* Visible host overlay (never changes realhost) */
 
-/* IP sub-records: I::<ip|host>::<key> <value> */
-#define IKEY_CLONES "clones"   /* Max clones allowed (*N) */
-#define IKEY_NOLINES "nolines" /* Ban exception types (eg. GZQSTmc) */
-#define IKEY_HOST "host"	   /* Visible host overlay (never changes realhost) */
+#define SKEY_CRYPT_KEY "encryption_key"
+#define SKEY_SUFFIX "suffix"
+#define SKEY_NICKSERV "nickserv"
+#define SKEY_CHANSERV "chanserv"
+#define SKEY_IPSERV "ipserv"
+#define SKEY_CLONES "clones"
+#define SKEY_QUIT_CLONES "quit_clones"
+#define SKEY_FLOOD "flood"
+#define SKEY_PROPAGATOR "propagator"
 
-/* Settings sub-records: S::<key> <value> */
-#define SKEY_CRYPT_KEY "encryption_key" /* Host cloaking key */
-#define SKEY_SUFFIX "suffix"			/* Virtual host suffix */
-#define SKEY_NICKSERV "nickserv"		/* NickServ bot mask */
-#define SKEY_CHANSERV "chanserv"		/* ChanServ bot mask */
-#define SKEY_IPSERV "ipserv"			/* IpServ bot mask */
-#define SKEY_CLONES "clones"			/* Global max clones (*N) */
-#define SKEY_QUIT_CLONES "quit_clones"	/* Quit message for clone limit */
-#define SKEY_FLOOD "flood"				/* Password flood limit V:S */
-#define SKEY_PROPAGATOR "propagator"	/* Cluster authoritative propagator(s) */
+#define LKEY_OPTIONS "options"
 
-/* Link sub-records: L::<server>::<key> <value> */
-#define LKEY_OPTIONS "options" /* Link option flags (*N) */
-
-/* Line sub-records: K::<type>::<pattern>::<key> <value> */
-#define KKEY_MATCH_TYPE "match-type" /* Spamfilter match method: regex|simple */
-#define KKEY_TARGETS "targets"		 /* Canonical Spamfilter target letters */
-#define KKEY_ACTION "action"		 /* Dynamic Spamfilter action */
-#define KKEY_BAN_TIME "ban-time"	 /* Duration of sanction emitted on match */
-#define KKEY_EXPIRES "expires"		 /* Absolute Unix expiry timestamp */
-#define KKEY_REASON "reason"		 /* Ban reason */
+#define KKEY_MATCH_TYPE "match-type"
+#define KKEY_TARGETS "targets"
+#define KKEY_ACTION "action"
+#define KKEY_BAN_TIME "ban-time"
+#define KKEY_EXPIRES "expires"
+#define KKEY_REASON "reason"
 
 /* Spamfilter pattern encoding: K::F::b64:<RFC 4648 base64>::... */
 #define UDB_SPAMFILTER_B64_PREFIX "b64:"
 #define UDB_SPAMFILTER_PATTERN_MAX 3072
 #define UDB_TKL_SET_BY "UDB:managed"
 
-/* Error Codes (for DB ERR protocol messages) */
-#define UDB_ERR_NO_BLOCK 1	  /* Block does not exist */
-#define UDB_ERR_PARAMS 2	  /* Missing parameters */
-#define UDB_ERR_FATAL 3		  /* Fatal / internal error */
-#define UDB_ERR_SYNC_ACTIVE 4 /* Sync already in progress */
-#define UDB_ERR_NO_SYNC 5	  /* No sync was requested */
-#define UDB_ERR_FORBIDDEN 6	  /* Forbidden server */
+#define UDB_ERR_NO_BLOCK 1
+#define UDB_ERR_PARAMS 2
+#define UDB_ERR_FATAL 3
+#define UDB_ERR_SYNC_ACTIVE 4
+#define UDB_ERR_NO_SYNC 5
+#define UDB_ERR_FORBIDDEN 6
 
 /* SHA-256 is deliberately handled by UDB, not Auth_Check(). */
 #define UDB_AUTHTYPE_SHA256 1001
 
-/* Channel Option Flags (bitmask in C::<#chan>::options *<value>) */
-#define UDB_CHOPT_PROTECT_BANS 0x1 /* Only ban author can remove their bans */
-#define UDB_CHOPT_LOCK_MODES 0x2   /* Channel modes are locked */
-#define UDB_CHOPT_LOCK_TOPIC 0x4   /* Channel topic is locked */
-#define UDB_CHOPT_PERSISTENT 0x8   /* Keep the channel alive through native +P */
-#define UDB_CHOPT_OPER_ONLY 0x10   /* Restrict channel joins to IRC operators */
-#define UDB_CHOPT_SECURE_OPS 0x20  /* Restrict member rank changes */
+#define UDB_CHOPT_PROTECT_BANS 0x1
+#define UDB_CHOPT_LOCK_MODES 0x2
+#define UDB_CHOPT_LOCK_TOPIC 0x4
+#define UDB_CHOPT_PERSISTENT 0x8
+#define UDB_CHOPT_OPER_ONLY 0x10
+#define UDB_CHOPT_SECURE_OPS 0x20
 
-/* Link Option Flags (bitmask in L::<server>::options *<value>) */
-#define UDB_LNKOPT_DEBUG 0x1 /* Debug: receives all UDB mode changes */
+#define UDB_LNKOPT_DEBUG 0x1
 
-#endif /* UDB_H */
+#endif

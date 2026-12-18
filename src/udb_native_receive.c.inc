@@ -470,7 +470,6 @@ EVENT(udb_native_receive_tick_event)
 	if (!udb_ctx || !udb_ctx->storage)
 		return;
 	UdbStorageEngine *engine = udb_ctx->storage;
-	/* Completion work is bounded even when a large PUT burst has accumulated. */
 	for (unsigned int i = 0; i < 1024; i++)
 	{
 		UdbStorageJob *job = NULL;
@@ -508,7 +507,7 @@ EVENT(udb_native_receive_tick_event)
 		int unavailable = engine->failed || engine->stopping || !engine->admission;
 		udb_storage_mutex_unlock(&engine->mutex);
 		if (unavailable)
-			udb_native_receive_drop(round); /* recovery validates and discards pending roots */
+			udb_native_receive_drop(round);
 		else
 			udb_native_receive_submit(round, UDB_STORAGE_STAGE_ABORT, NULL, 0, &round->abort_job);
 	}

@@ -576,7 +576,6 @@ static void udb_nick_effects_revoke_snomasks(Client *client)
 	applied = fx->applied_snomask ? fx->applied_snomask : "";
 	if (!strcmp(current, applied))
 		udb_nick_snomask_materialize(client, fx->previous_snomask ? fx->previous_snomask : "");
-	/* Otherwise another source changed the value: preserve it. */
 	safe_free(fx->previous_snomask);
 	safe_free(fx->applied_snomask);
 	safe_free(fx->applied_snomask_expr);
@@ -642,7 +641,6 @@ static void udb_nick_effects_revoke_vhost(Client *client)
 	if (client->user && client->user->virthost && fx->applied_vhost[0] &&
 		!strcmp(client->user->virthost, fx->applied_vhost))
 		udb_nick_remove_vhost(client);
-	/* An external replacement is preserved. */
 	fx->vhost_owned = 0;
 	fx->applied_vhost[0] = '\0';
 }
@@ -1030,7 +1028,6 @@ static int udb_nick_grant_oper(Client *client, UdbStorageProfile *nick_rec, UdbS
 
 	if (IsOper(client) && !udb_oper_owned(client))
 	{
-		/* external oper: do not touch */
 		return 1;
 	}
 
@@ -1098,7 +1095,6 @@ static void udb_nick_revoke_oper(Client *client)
 
 	if (!IsOper(client))
 	{
-		/* Oper status was removed elsewhere: UDB keeps no claim over it. */
 		old_umodes = client->umodes & ALL_UMODES;
 		moddata_local_client(client, udb_nick_oper_owned_md).i = 0;
 		udb_nick_effects_revoke_oper_vhost(client);

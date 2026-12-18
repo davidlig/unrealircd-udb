@@ -399,7 +399,7 @@ static int udb_channel_modes_record_valid(const char *value)
 static int udb_user_mode_letter_valid(char c)
 {
 	Umode *um;
-	if (c == 'o') /* +o is strictly forbidden in N::modes */
+	if (c == 'o')
 		return 0;
 	if (!isalpha((unsigned char)c))
 		return 0;

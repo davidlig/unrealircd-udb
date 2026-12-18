@@ -22,7 +22,7 @@ static ModDataInfo *udb_base_cloak_md = NULL;
 
 typedef struct UdbBaseCloak
 {
-	Client *client; /* Bound only to the client that owns this ModData. */
+	Client *client;
 	char host[HOSTLEN + 1];
 } UdbBaseCloak;
 
@@ -278,7 +278,6 @@ static void udb_ip_set_nolines(const char *key, const char *value)
 		tkl_add_banexception(TKL_EXCEPTION, "*", key, NULL, "UDB Nolines Exemption", "UDB", 0, TStime(), 0, value, 0);
 }
 
-/* Visit exactly one nolines scalar per key, with no resident mask inventory. */
 static UdbStorageResult udb_ip_nolines_scan(UdbStorageRead *source, UdbStorageRead *replacement, int remove_missing)
 {
 	UdbStorageBlockIterator *iterator = NULL;

@@ -21,10 +21,10 @@ struct UdbHelloPeer
 	int auth_received;
 	int local_selection_sent;
 	int reconciliation_offered;
-	int ocl_capable;	 /* Peer advertised the mandatory OCL token. */
-	int oclg_subscribed; /* Peer requested the OCLG consumer view. */
-	int ocl_replayed;	 /* Inventories already replayed to this peer. */
-	int oclg_replayed;	 /* OCLG snapshot already sent for this peer instance. */
+	int ocl_capable;
+	int oclg_subscribed;
+	int ocl_replayed;
+	int oclg_replayed;
 	int remote_epoch_known;
 	char remote_epoch[UDB_OCL_EPOCH_LEN + 1];
 	UdbHelloPeer *next;

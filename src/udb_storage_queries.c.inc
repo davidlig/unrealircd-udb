@@ -151,7 +151,6 @@ static UdbStorageResult udb_storage_block_iterator_create(UdbStorageCache *cache
 		if (result != UDB_STORAGE_OK)
 			goto fail;
 		iterator->has_prefix = 1;
-		/* K type-only prefixes cover multiple entity partitions. */
 		if (prefix->block != 'K' || prefix->depth >= 2)
 		{
 			result = udb_storage_key_hash(prefix, hash, &partition);

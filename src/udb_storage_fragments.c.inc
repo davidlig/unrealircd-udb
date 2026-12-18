@@ -230,7 +230,6 @@ static UdbStorageResult udb_storage_fragment_builder_add(UdbStorageFragmentBuild
 	key.value.data = NULL;
 	key.value.length = 0;
 	key.number = 0;
-	/* Encode the last key into separate scratch before touching state. */
 	result = udb_storage_row_encode(&key, builder->payload, UDB_STORAGE_PAGE_PAYLOAD, &key_length);
 	if (result != UDB_STORAGE_OK)
 		return result;

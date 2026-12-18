@@ -245,8 +245,6 @@ static void udb_ocl_membership_rebuild(void)
 	udb_ocl_purge_nonmembers();
 }
 
-/* Canonical serialization and digests */
-
 typedef struct UdbOclBuf
 {
 	unsigned char *data;
@@ -494,8 +492,6 @@ static int udb_oclg_view_digest(UdbOclInventory *view, int ready, unsigned char 
 	return ok;
 }
 
-/* Local inventory construction */
-
 typedef struct UdbOclClassNode
 {
 	char name[OPERCLASSLEN + 1];
@@ -538,7 +534,6 @@ static int udb_ocl_effective_of(UdbOclClassNode *nodes, unsigned int count, unsi
 	}
 	if (node->state == 1)
 	{
-		/* Parent chain re-entered the node: cycle. */
 		node->state = 3;
 		return 0;
 	}
@@ -645,8 +640,6 @@ done:
 	return inv;
 }
 
-/* Local publish, send and replay */
-
 static void udb_ocl_send_inventory_to(Client *to, const char *origin_sid, UdbOclInventory *inv)
 {
 	unsigned int i;
@@ -752,8 +745,6 @@ static int udb_oclg_push(Client *to)
 	return 1;
 }
 
-/* OCL receive path */
-
 static void udb_ocl_stage_discard(UdbOclOrigin *origin)
 {
 	udb_ocl_free_inventory(origin->staging);
@@ -807,12 +798,12 @@ static void udb_ocl_handle_begin(Client *direct_peer, const char *parv[])
 		return;
 
 	if (udb_ocl_epoch_retired(origin, epoch))
-		return; /* frames from a superseded epoch are stale */
+		return;
 
 	if (origin->accepted_valid && !strcmp(origin->accepted_epoch, epoch))
 	{
 		if (generation < origin->accepted_generation)
-			return; /* stale */
+			return;
 		if (generation == origin->accepted_generation)
 		{
 			if (origin->accepted_count != count || strcmp(origin->accepted_digest, digest))
@@ -824,9 +815,9 @@ static void udb_ocl_handle_begin(Client *direct_peer, const char *parv[])
 				return;
 			}
 			if (origin->current && !strcmp(origin->current->epoch, epoch) && origin->current->generation == generation)
-				return; /* already committed */
+				return;
 			if (origin->staging && !strcmp(origin->staging->epoch, epoch) && origin->staging->generation == generation)
-				return; /* already staging */
+				return;
 		}
 	}
 	else if (origin->accepted_valid && strcmp(origin->accepted_epoch, epoch))
@@ -835,7 +826,6 @@ static void udb_ocl_handle_begin(Client *direct_peer, const char *parv[])
 	}
 	else if (!origin->accepted_valid && origin->current)
 	{
-		/* Defensive compatibility for an origin created before watermark state. */
 		if (!strcmp(origin->current->epoch, epoch) && origin->current->generation > generation)
 			return;
 	}
@@ -890,7 +880,7 @@ static void udb_ocl_handle_item(Client *direct_peer, const char *parv[])
 		return;
 	st = origin->staging;
 	if (strcmp(st->epoch, epoch) || st->generation != generation)
-		return; /* stale or from a superseded epoch */
+		return;
 	for (i = 0; i < origin->stage_received; i++)
 	{
 		if (!strcmp(st->entries[i].name, name))
@@ -926,7 +916,7 @@ static void udb_ocl_handle_end(Client *direct_peer, const char *parv[])
 		return;
 	st = origin->staging;
 	if (strcmp(st->epoch, epoch) || st->generation != generation)
-		return; /* stale */
+		return;
 	if (!origin->accepted_valid || strcmp(origin->accepted_epoch, st->epoch) ||
 		origin->accepted_generation != st->generation || origin->accepted_count != st->count ||
 		strcmp(origin->accepted_digest, st->inventory_digest))
@@ -1135,8 +1125,6 @@ static void udb_ocl_ensure_epoch(void)
 		snprintf(udb_ocl_epoch + (i * 2), 3, "%02x", raw[i]);
 	udb_ocl_epoch[UDB_OCL_EPOCH_LEN] = '\0';
 }
-
-/* Registry completeness, OCLG projection */
 
 static UdbOclEntry *udb_ocl_find_entry(UdbOclInventory *inv, const char *name)
 {

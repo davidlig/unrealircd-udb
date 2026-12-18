@@ -1,4 +1,3 @@
-/* Stable process-local ownership shared by staging and mutations. */
 static uint64_t udb_native_owner_sequence;
 static uint64_t udb_native_owner_next(void)
 {

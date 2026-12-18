@@ -55,7 +55,6 @@
 #define UDB_PASSWORD_FAILURE_SLOTS 256
 #define UDB_TKL_MASK_COMPONENT_MAX 127
 #define UDB_LINE_EXPIRY_SWEEP_MAX 64
-/* Operclass registry (OCL / OCLG) limits */
 #define UDB_OCL_MAX_CLASSES 1024
 #define UDB_OCL_STAGE_TIMEOUT 30
 #define UDB_OCL_DIGEST_HEX_LEN 64
@@ -104,10 +103,10 @@ typedef struct UdbPropagatorSelection
 
 typedef enum UdbValueType
 {
-	UDB_VAL_NONE = 0, /* No value allowed (container node) */
-	UDB_VAL_STRING,	  /* Typed non-empty string */
-	UDB_VAL_NUMERIC,  /* Typed unsigned numeric scalar */
-	UDB_VAL_ANY		  /* Accepts both string and numeric */
+	UDB_VAL_NONE = 0,
+	UDB_VAL_STRING,
+	UDB_VAL_NUMERIC,
+	UDB_VAL_ANY
 } UdbValueType;
 
 typedef int (*UdbValFunc)(const char *value);
@@ -555,10 +554,8 @@ static void udb_send_service_notice(Client *target, const char *service_key, FOR
 	__attribute__((format(printf, 3, 4)));
 static int udb_ip_reapply_vhost(Client *client);
 static int udb_ip_safe_host(Client *client, const char *host);
-/* Runtime dispatcher; concrete per-block effects stay in their own modules. */
 static void udb_send_to_debugs(Client *source, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
 
-/* Operclass registry (OCL) and global operclass view (OCLG) */
 static Client *udb_ocl_find_server(const char *sid);
 static void udb_ocl_shutdown(void);
 static int udb_ocl_local_rebuild(void);
@@ -593,4 +590,4 @@ static int udb_is_debug_enabled(void);
 	unreal_log(level, "udb", event_id, client, "[UDB] " msg, ##__VA_ARGS__)
 #define udb_strdup(dest, src) safe_strdup(dest, src)
 
-#endif /* UDB_INTERNAL_H */
+#endif

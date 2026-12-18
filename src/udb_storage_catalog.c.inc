@@ -319,7 +319,6 @@ done:
 	return result;
 }
 
-/* Replacement references contain zero (removed), one or two (split) nodes. */
 static UdbStorageResult udb_storage_catalog_edit_node(UdbStorageCatalogEdit *edit, const UdbStorageCatalogRoot *root,
 													  UdbStorageCatalogRoot replacement[2], unsigned int *replacements)
 {

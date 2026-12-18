@@ -7,7 +7,7 @@ module "third/udb"
 	documentation "https://github.com/davidlig/unrealircd-udb";
 	troubleshooting "In case of problems, report issues at https://github.com/davidlig/unrealircd-udb/issues";
 	source "https://raw.githubusercontent.com/davidlig/unrealircd-udb/main/dist/udb.c";
-	sha256sum "7d832663001f9e453fc8487c77304d67f6dab9443392570dc4a873071bc2d8e3";
+	sha256sum "cb6d34c41952e13212bb2e98bce88e05f69cdf9a7683e96c62ca50e7f141f89b";
 	min-unrealircd-version "6.2.*";
 	post-install-text
 	{

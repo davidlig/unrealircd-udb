@@ -643,8 +643,6 @@ static void udb_channel_remove_subrecord(UdbContext *ctx, Channel *channel, UdbS
 	}
 	else if (!strcmp(subkey, CKEY_SUSPEND))
 	{
-		/* Lifting a suspension restores the registered marker, founder +q,
-		 * modes, topic, OPER_ONLY +O, and persistent +P. */
 		UdbStorageField *mode_rec = udb_channel_field(chan_rec, CKEY_MODES);
 		UdbStorageField *topic_rec = udb_channel_field(chan_rec, CKEY_TOPIC);
 
@@ -821,11 +819,11 @@ static int udb_channel_pre_join_profile(Client *client, Channel *channel, const 
 	if (!chan_rec)
 		return HOOK_CONTINUE;
 	if (udb_channel_field(chan_rec, CKEY_FORBID))
-		return HOOK_CONTINUE; /* Let CAN_JOIN provide the numeric. */
+		return HOOK_CONTINUE;
 	if (udb_channel_field(chan_rec, CKEY_SUSPEND))
 		return HOOK_CONTINUE;
 	if (udb_channel_is_identified_founder(client, chan_rec))
-		return HOOK_ALLOW; /* Preserve the established founder exemption. */
+		return HOOK_ALLOW;
 	return HOOK_CONTINUE;
 }
 
@@ -1314,7 +1312,7 @@ static int udb_channel_blocks_secure_ops(Client *client, Channel *channel, int p
 			continue;
 		}
 		if (!target_name)
-			continue; /* Native MODE reports or ignores missing parameters. */
+			continue;
 		if (actor_rank == RANK_CHANOWNER)
 			continue;
 		if (what == MODE_ADD)
@@ -1322,7 +1320,7 @@ static int udb_channel_blocks_secure_ops(Client *client, Channel *channel, int p
 		if (actor_rank > mode_rank)
 			continue;
 		if (find_user(target_name, NULL) == client)
-			continue; /* Preserve native self-demotion rules. */
+			continue;
 		return 1;
 	}
 	return 0;
