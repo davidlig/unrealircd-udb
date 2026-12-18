@@ -19,6 +19,14 @@ prerelease for UnrealIRCd 6.2.x.
   certificate fingerprints and any other detected type never authenticate, on
   any node (#17).
 
+### Security
+
+- Every `N::pass` attempt, successful or not, adds 3 seconds of UnrealIRCd fake
+  lag to the local connection (`add_fake_lag()`, the mechanism UnrealIRCd uses
+  for a failed `OPER`). A single connection can no longer force a full bcrypt
+  or Argon2 verification on the main thread for each of many nicknames in a
+  row, even with valid passwords.
+
 ### Removed
 
 - **Breaking:** `sha256:` password support. A node whose local store contains a

@@ -178,6 +178,25 @@ def test_snapshot_crypt_bcrypt_password_identifies_nickname(node_factory):
         assert any(' 307 ' in line for line in replies), replies
 
 
+def test_password_attempts_add_native_fake_lag(node_factory):
+    node = node_factory(ready=False, expected_state=None, peers=['peer.test'], propagator='peer.test')
+    with Peer(node) as peer:
+        peer.synchronize({'N': {'bob': None,
+                                'bob::pass': 'crypt:$2y$04$/6WBzDUJhGF5RJFyDEsqdum6DaAPV0xpyG48yeE9jgWDnmQzKur8S'}})
+        time.sleep(0.3)
+        assert any('Database readiness: READY' in line for line in server_query(peer, 'STATUS'))
+        client = node.client('observer')
+        start = len(client.lines)
+        client.socket.sendall(b'NICK bob:wrongpass\r\n' * 5)
+
+        def fourth_failure(_line):
+            return sum('Invalid password for bob.' in line for line in client.lines[start:]) >= 4
+
+        with pytest.raises(TimeoutError):
+            client.wait(fourth_failure, 'fourth invalid-password notice', timeout=1.0, start=start)
+        client.wait(fourth_failure, 'fourth invalid-password notice', timeout=15, start=start)
+
+
 def test_snapshot_argon2id_password_identifies_nickname(node_factory):
     node = node_factory(ready=False, expected_state=None, peers=['peer.test'], propagator='peer.test')
     with Peer(node) as peer:

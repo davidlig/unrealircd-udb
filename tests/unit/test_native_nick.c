@@ -19,6 +19,10 @@ static void admission_nickname_reads_stay_closed(void **state)
 
 extern int udb_test_autodetect_type;
 extern int udb_test_autodetect_calls;
+extern int udb_test_auth_result;
+extern int udb_test_auth_calls;
+extern int udb_test_fake_lag_calls;
+extern long udb_test_fake_lag_msec;
 
 static void native_password_type_filters_daemon_detection(void **state)
 {
@@ -77,9 +81,83 @@ static void native_password_type_filters_daemon_detection(void **state)
     assert_int_equal(udb_test_autodetect_calls, calls);
 }
 
+static void native_password_checks_add_fake_lag(void **state)
+{
+    (void)state;
+    static const char stored[] = "crypt:$2y$04$/6WBzDUJhGF5RJFyDEsqdum6DaAPV0xpyG48yeE9jgWDnmQzKur8S";
+    static UdbStorageProfile profile = {
+        .key = {.block = 'N'}, .entity = "bob", .count = UDB_STORAGE_PROFILE_FIELDS,
+    };
+    UdbStorageField *field = &profile.fields[1];
+    LocalClient local = {0};
+    Client client = {.local = &local, .ip = "127.0.0.1"};
+    UdbConfig config = {.flood_attempts = 3, .flood_period = 60};
+    udb_cfg = &config;
+    timeofday = 1;
+    udb_test_autodetect_type = AUTHTYPE_BCRYPT;
+
+    field->present = 1;
+    field->kind = UDB_STORAGE_VALUE_STRING;
+    field->length = sizeof(stored) - 1;
+    memcpy(field->string, stored, sizeof(stored));
+    assert_ptr_equal(udb_nick_field(&profile, NKEY_PASS), field);
+
+    expect_uint_value(Auth_AutoDetectHashType, hash, (uintptr_t)(field->string + 6));
+    assert_false(udb_check_password("wrongpass", &profile, &client));
+    assert_int_equal(udb_test_fake_lag_calls, 1);
+    assert_int_equal(udb_test_fake_lag_msec, 3000);
+    assert_int_equal(udb_test_auth_calls, 1);
+
+    udb_test_auth_result = 1;
+    expect_uint_value(Auth_AutoDetectHashType, hash, (uintptr_t)(field->string + 6));
+    assert_true(udb_check_password("password", &profile, &client));
+    assert_int_equal(udb_test_fake_lag_calls, 2);
+    assert_int_equal(udb_test_fake_lag_msec, 3000);
+    assert_null(udb_password_failure_find(&profile, &client, 0, NULL));
+
+    assert_false(udb_check_password(NULL, &profile, &client));
+    assert_int_equal(udb_test_fake_lag_calls, 2);
+    assert_false(udb_check_password("wrongpass", NULL, &client));
+    assert_int_equal(udb_test_fake_lag_calls, 2);
+
+    udb_test_autodetect_type = AUTHTYPE_INVALID;
+    expect_uint_value(Auth_AutoDetectHashType, hash, (uintptr_t)(field->string + 6));
+    assert_false(udb_check_password("wrongpass", &profile, &client));
+    assert_int_equal(udb_test_fake_lag_calls, 3);
+    assert_int_equal(udb_test_fake_lag_msec, 3000);
+
+    field->present = 0;
+    assert_false(udb_check_password("wrongpass", &profile, &client));
+    assert_int_equal(udb_test_fake_lag_calls, 4);
+    assert_int_equal(udb_test_fake_lag_msec, 3000);
+
+    field->present = 1;
+    field->length = 0;
+    field->string[0] = '\0';
+    assert_false(udb_check_password("wrongpass", &profile, &client));
+    assert_int_equal(udb_test_fake_lag_calls, 5);
+    assert_int_equal(udb_test_fake_lag_msec, 3000);
+
+    field->length = sizeof(stored) - 1;
+    memcpy(field->string, stored, sizeof(stored));
+    udb_test_autodetect_type = AUTHTYPE_BCRYPT;
+    assert_true(udb_password_flooded(&profile, &client));
+    for (int i = 0; i < 2; i++)
+    {
+        assert_false(udb_check_password("password", &profile, &client));
+        assert_int_equal(udb_test_fake_lag_calls, 6 + i);
+        assert_int_equal(udb_test_fake_lag_msec, 3000);
+    }
+    assert_int_equal(udb_test_auth_calls, 2);
+    assert_int_equal(udb_password_failure_find(&profile, &client, 0, NULL)->attempts, config.flood_attempts);
+    memset(udb_password_failures, 0, sizeof(udb_password_failures));
+    udb_cfg = NULL;
+}
+
 static const UdbTestCase cases[] = {
     UDB_CASE(admission_nickname_reads_stay_closed),
     UDB_CASE(native_password_type_filters_daemon_detection),
+    UDB_CASE(native_password_checks_add_fake_lag),
 };
 int main(int argc, char **argv)
 {

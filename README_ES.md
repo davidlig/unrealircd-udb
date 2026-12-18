@@ -91,7 +91,7 @@ udb {
 | Directiva | Default | Observación |
 |---|---:|---|
 | `propagator` | — | Un único nombre de servidor en configuración local |
-| `password-flood` | `5:60` | Intentos fallidos por perfil/IP y ventana temporal |
+| `password-flood` | `5:60` | Intentos fallidos por perfil/IP y ventana temporal; cada intento de contraseña añade además 3 s de fake lag nativo |
 | `cache-size` | 128 MiB | Bytes decimales; local |
 | `max-staged-records` | 10,000,000 | Por bloque |
 | `max-staged-bytes` | 16 GiB | Cuota física |

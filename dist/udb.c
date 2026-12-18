@@ -1115,6 +1115,7 @@ static UdbStorageResult udb_storage_cache_forget_range_locked(UdbStorageCache *c
 #define UDB_HASH_MIN_BUCKETS 2048
 #define UDB_HASH_LOAD_DENOMINATOR 4
 #define UDB_PASSWORD_FAILURE_SLOTS 256
+#define UDB_PASSWORD_CHECK_FAKE_LAG_MS 3000
 #define UDB_TKL_MASK_COMPONENT_MAX 127
 #define UDB_LINE_EXPIRY_SWEEP_MAX 64
 #define UDB_OCL_MAX_CLASSES 1024
@@ -21860,7 +21861,10 @@ static int udb_check_password(const char *pass, UdbStorageProfile *profile_rec, 
 	int type;
 	int success;
 
-	if (!pass || !profile_rec || udb_password_flooded(profile_rec, client))
+	if (!pass || !profile_rec)
+		return 0;
+	add_fake_lag(client, UDB_PASSWORD_CHECK_FAKE_LAG_MS);
+	if (udb_password_flooded(profile_rec, client))
 		return 0;
 	pass_rec = udb_nick_field(profile_rec, NKEY_PASS);
 	if (!pass_rec || BadPtr(pass_rec->string))
