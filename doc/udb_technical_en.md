@@ -85,12 +85,15 @@ Allowed keys:
 Accepted password forms:
 
 ```text
-argon2id:$argon2id$...
-sha256:<64 hex>
+argon2id:<hash>
 crypt:<hash>
 ```
 
-The supported `N::pass` types are `argon2id`, `sha256`, and `crypt`; its prefix selects the authentication algorithm. SHA-256 compares the hexadecimal SHA-256 of the supplied password. A `crypt` hash in bcrypt form (`$2a$`, `$2b$`, or `$2y$`) is verified with UnrealIRCd's bundled bcrypt implementation on every platform; any other `crypt` hash is verified with the platform `crypt()`. On Linux with libxcrypt that covers formats such as `$1$`, `$5$`, `$6$`, `$y$` (yescrypt), and `$7$`, while on Windows only traditional DES is available, so other formats never authenticate there. Networks that mix platforms should use `argon2id` or bcrypt `crypt` hashes. `argon2id` is the recommended format for new credentials; `sha256` and `crypt` remain compatibility formats and should be migrated rather than provisioned for new passwords. Client connections that submit `/NICK nick:Password` or `/GHOST` must use TLS because the supplied password is present in the IRC command.
+`N::pass` accepts the `argon2id:` and `crypt:` prefixes; the storage schema only requires one of them followed by a non-empty hash, so a record with any other value (including the removed `sha256:` form) is rejected. The hash after the prefix is classified and verified by UnrealIRCd itself (`Auth_AutoDetectHashType()` and `Auth_Check()`), never by UDB code. Any hash type UnrealIRCd verifies natively is accepted: today bcrypt (`$2a$`, `$2b$`, `$2y$`) and Argon2, and future native types work without UDB changes. Hashes that depend on the platform `crypt()` (`$1$`, `$5$`, `$6$`, `$y$`, DES), plaintext values, and certificate fingerprints are stored and replicated but never authenticate, on any node, so every node gives the same result regardless of platform. Use Argon2id or bcrypt for credentials. Client connections that submit `/NICK nick:Password` or `/GHOST` must use TLS because the supplied password is present in the IRC command.
+
+#### Password migration
+
+`sha256:` is no longer supported. A node whose local store contains a `sha256:` record refuses to open it (`UDB_NATIVE_OPEN_FAILED`), and snapshots or mutations carrying `sha256:` are rejected. Before upgrading, with the previous module: run the Ares IRC Services password repair (`UdbPasswordRepairSubscriber` rewrites the `sha256:` records of the nicks it knows as `crypt:$2y$…`) and delete or replace any remaining `sha256:` records. Non-native `crypt:` records do not block startup or synchronization, but their users cannot identify until the records are replaced. The upgrade does not modify on-disk data, so rolling back to the previous module is safe.
 
 Password failure throttling uses 256 slots conceptually keyed by profile/IP. The default is `5:60`; it can be configured with `udb::password-flood` and overridden at runtime by `S::flood`. Expired entries are reused, but a full active table fails closed for a new profile/IP pair instead of evicting an active entry and permitting spray attempts.
 
@@ -764,8 +767,8 @@ network's authorized values; HEL selectors must reflect the sender's actual stat
 All nine properties are strings. The optional root entry illustrates NONE.
 The `pass` below is the full `argon2id:$argon2id$…` string, Base64-encoded, for
 public example password `EXAMPLE-ONLY-CHANGE-ME` and salt `udb-example-salt`.
-Do not reuse these demonstration credentials. The supported `sha256:` and `crypt:`
-hash strings use the same `!s` envelope; use Argon2id for new credentials.
+Do not reuse these demonstration credentials. `crypt:` hash strings use the same
+`!s` envelope; use Argon2id for new credentials.
 `forbid` and `suspend` target separate demonstration nicks, not `alice`.
 
 Decoded pass value (before Base64):

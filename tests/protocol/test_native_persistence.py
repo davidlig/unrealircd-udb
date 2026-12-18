@@ -1,5 +1,4 @@
 """Exclusive native HEL 4 contracts on disposable real daemon nodes."""
-import hashlib
 import time
 import socket
 import pytest
@@ -131,7 +130,6 @@ def test_native_sender_waits_for_valid_durable_ack_between_blocks(node_factory):
 
 
 def test_snapshot_password_addition_renames_online_guest_without_disconnect(node_factory):
-    import hashlib
     node = node_factory(ready=False, expected_state=None, peers=['peer.test'], propagator='peer.test')
     with Peer(node) as peer:
         peer.synchronize({'N': {'bob': None}})
@@ -139,7 +137,7 @@ def test_snapshot_password_addition_renames_online_guest_without_disconnect(node
         assert any('Database readiness: READY' in line for line in server_query(peer, 'STATUS'))
         client = node.client('bob')
         start = len(client.lines)
-        blocks = {'N': {'bob': None, 'bob::pass': 'sha256:' + hashlib.sha256(b'password').hexdigest(),
+        blocks = {'N': {'bob': None, 'bob::pass': 'crypt:$2y$04$/6WBzDUJhGF5RJFyDEsqdum6DaAPV0xpyG48yeE9jgWDnmQzKur8S',
                         'bob::vhost': 'protected.test'},
                   'C': {'#pending': None, '#pending::topic': 'committed topic'}}
         round_id = peer.inventory(blocks)
@@ -178,6 +176,44 @@ def test_snapshot_crypt_bcrypt_password_identifies_nickname(node_factory):
         assert any('You are now identified for nickname bob' in line for line in replies), replies
         replies = client.request('WHOIS bob')
         assert any(' 307 ' in line for line in replies), replies
+
+
+def test_snapshot_argon2id_password_identifies_nickname(node_factory):
+    node = node_factory(ready=False, expected_state=None, peers=['peer.test'], propagator='peer.test')
+    with Peer(node) as peer:
+        peer.synchronize({'N': {
+            'alice': None,
+            'alice::pass': ('argon2id:$argon2id$v=19$m=19456,t=2,p=1$dWRiLWV4YW1wbGUtc2FsdA'
+                            '$i5Orjj4GOgK7ORVIoiTYp+9CFRLbOifSIkDenWCrFVo'),
+        }})
+        time.sleep(0.3)
+        assert any('Database readiness: READY' in line for line in server_query(peer, 'STATUS'))
+        client = node.client('observer')
+        replies = client.request('NICK alice:EXAMPLE-ONLY-CHANGE-ME')
+        assert any('You are now identified for nickname alice' in line for line in replies), replies
+        replies = client.request('WHOIS alice')
+        assert any(' 307 ' in line for line in replies), replies
+
+
+def test_snapshot_unix_crypt_passwords_do_not_identify_nicknames(node_factory):
+    node = node_factory(ready=False, expected_state=None, peers=['peer.test'], propagator='peer.test')
+    with Peer(node) as peer:
+        peer.synchronize({'N': {
+            'carol': None,
+            'carol::pass': ('crypt:$6$udbtestsalt$feLWzuovtqGKZQFzTGUz4ugEXyeWGF5D7PHdr8nJl7WMDM6at'
+                            'CMQdCBpfxJ/JGBln76vr.HyPqWxnHfuf5g8..'),
+            'dave': None,
+            'dave::pass': 'crypt:abJnggxhB/yWI',
+        }})
+        time.sleep(0.3)
+        assert any('Database readiness: READY' in line for line in server_query(peer, 'STATUS'))
+        for nick in ('carol', 'dave'):
+            client = node.client(f'observer_{nick}')
+            replies = client.request(f'NICK {nick}:password')
+            assert any(f'Invalid password for {nick}.' in line for line in replies), replies
+            assert not any('You are now identified' in line for line in replies), replies
+            replies = client.request(f'WHOIS {nick}')
+            assert not any(' 307 ' in line for line in replies), replies
 
 
 def test_native_fresh_files_and_local_readiness(node_factory):
@@ -234,10 +270,10 @@ def test_old_inf_without_origin_cannot_start_snapshot(node_factory):
 
 
 def test_nonempty_six_blocks_publish_native_effects_together(node_factory):
-    import hashlib
     node = node_factory(ready=False, expected_state=None, peers=['peer.test'], propagator='peer.test')
     blocks = {
-        'N': {'bob': None, 'bob::pass': 'sha256:' + hashlib.sha256(b'password').hexdigest(), 'bob::vhost': 'nick.test'},
+        'N': {'bob': None, 'bob::pass': 'crypt:$2y$04$/6WBzDUJhGF5RJFyDEsqdum6DaAPV0xpyG48yeE9jgWDnmQzKur8S',
+              'bob::vhost': 'nick.test'},
         'C': {'#native': None, '#native::topic': 'native topic', '#native::options': 8},
         'I': {'127.0.0.1': None, '127.0.0.1::clones': 20, '127.0.0.1::host': 'policy.test'},
         'S': {'suffix': '.native.test'},
@@ -422,7 +458,7 @@ def test_native_ordered_authority_failover_and_failback(node_factory):
 
 def test_founder_retains_and_receives_chanop_and_channel_modes_reverse_cleanly(node_factory):
     node = node_factory(ready=False, expected_state=None, peers=['peer.test'], propagator='peer.test')
-    pw_hash = 'sha256:' + hashlib.sha256(b'secret').hexdigest()
+    pw_hash = 'crypt:$2y$04$l30MRLKhqpnVs6eC8MJeA.oixK3blKapchf39yMlAqkeNRhd3wry6'
     blocks = {
         'N': {'alice': None, 'alice::pass': pw_hash},
         'C': {

@@ -99,9 +99,6 @@ module
 #define UDB_ERR_NO_SYNC 5
 #define UDB_ERR_FORBIDDEN 6
 
-/* SHA-256 is deliberately handled by UDB, not Auth_Check(). */
-#define UDB_AUTHTYPE_SHA256 1001
-
 #define UDB_CHOPT_PROTECT_BANS 0x1
 #define UDB_CHOPT_LOCK_MODES 0x2
 #define UDB_CHOPT_LOCK_TOPIC 0x4
@@ -14563,21 +14560,13 @@ static int udb_oper_record_valid(const char *value)
 
 static int udb_password_hash_valid(const char *value)
 {
-	size_t i;
 	if (!value || !*value)
 		return 0;
-	if (!strncmp(value, "argon2id:$argon2id$", 19))
-		return 1;
+	if (!strncmp(value, "argon2id:", 9))
+		return value[9] != '\0';
 	if (!strncmp(value, "crypt:", 6))
 		return value[6] != '\0';
-	if (strncmp(value, "sha256:", 7) || strlen(value + 7) != 64)
-		return 0;
-	for (i = 7; value[i]; i++)
-	{
-		if (!isxdigit((unsigned char)value[i]))
-			return 0;
-	}
-	return 1;
+	return 0;
 }
 
 static int udb_vhost_valid(const char *value)
@@ -21837,39 +21826,38 @@ static void udb_nick_password_failure_notice(Client *client, UdbStorageProfile *
 		udb_send_service_notice(client, SKEY_NICKSERV, "Invalid password for %s.", nick);
 }
 
-static int udb_password_type(const char *stored_pass, const char **hash)
+static int udb_native_password_type_allowed(int type)
 {
-	if (!strncmp(stored_pass, "argon2id:", 9))
+	switch (type)
 	{
-		*hash = stored_pass + 9;
-		return AUTHTYPE_ARGON2;
+	case AUTHTYPE_INVALID:
+	case AUTHTYPE_PLAINTEXT:
+	case AUTHTYPE_TLS_CLIENTCERT:
+	case AUTHTYPE_TLS_CLIENTCERTFP:
+	case AUTHTYPE_SPKIFP:
+	case AUTHTYPE_UNIXCRYPT:
+		return 0;
+	default:
+		return 1;
 	}
-	if (!strncmp(stored_pass, "sha256:", 7))
-	{
-		*hash = stored_pass + 7;
-		return UDB_AUTHTYPE_SHA256;
-	}
-	if (!strncmp(stored_pass, "crypt:", 6))
-	{
-		*hash = stored_pass + 6;
-		if (!strncmp(*hash, "$2a$", 4) || !strncmp(*hash, "$2b$", 4) || !strncmp(*hash, "$2y$", 4))
-			return AUTHTYPE_BCRYPT;
-		return AUTHTYPE_UNIXCRYPT;
-	}
-	*hash = stored_pass;
-	return AUTHTYPE_INVALID;
 }
 
-static int udb_is_sha256_hash(const char *hash)
+static int udb_password_type(const char *stored_pass, const char **hash)
 {
-	size_t i;
+	int type;
 
-	if (!hash || strlen(hash) != 64)
-		return 0;
-	for (i = 0; hash[i]; i++)
-		if (!isxdigit((unsigned char)hash[i]))
-			return 0;
-	return 1;
+	if (!strncmp(stored_pass, "argon2id:", 9))
+		*hash = stored_pass + 9;
+	else if (!strncmp(stored_pass, "crypt:", 6))
+		*hash = stored_pass + 6;
+	else
+	{
+		*hash = stored_pass;
+		return AUTHTYPE_INVALID;
+	}
+
+	type = Auth_AutoDetectHashType(*hash);
+	return udb_native_password_type_allowed(type) ? type : AUTHTYPE_INVALID;
 }
 
 static int udb_check_password(const char *pass, UdbStorageProfile *profile_rec, Client *client)
@@ -21891,31 +21879,15 @@ static int udb_check_password(const char *pass, UdbStorageProfile *profile_rec, 
 	}
 	stored_pass = pass_rec->string;
 	type = udb_password_type(stored_pass, &hash);
-	if (type == AUTHTYPE_ARGON2 && strncmp(hash, "$argon2id$", 10))
-		type = AUTHTYPE_INVALID;
-	if (type == UDB_AUTHTYPE_SHA256 && !udb_is_sha256_hash(hash))
-		type = AUTHTYPE_INVALID;
 	if (type == AUTHTYPE_INVALID)
 	{
 		udb_password_failure_record(profile_rec, client, 0);
 		return 0;
 	}
-	if (type == UDB_AUTHTYPE_SHA256)
-	{
-		char digest[65];
-		sha256hash(digest, pass, strlen(pass));
-		char expected[64];
-		for (unsigned int i = 0; i < 64; i++)
-			expected[i] = hash[i] >= 'A' && hash[i] <= 'F' ? hash[i] + ('a' - 'A') : hash[i];
-		success = CRYPTO_memcmp(digest, expected, sizeof(expected)) == 0;
-	}
-	else
-	{
-		memset(&as, 0, sizeof(as));
-		as.type = type;
-		as.data = (char *)hash;
-		success = Auth_Check(client, &as, pass);
-	}
+	memset(&as, 0, sizeof(as));
+	as.type = type;
+	as.data = (char *)hash;
+	success = Auth_Check(client, &as, pass);
 	udb_password_failure_record(profile_rec, client, success);
 	return success;
 }

@@ -76,9 +76,6 @@
 #define UDB_ERR_NO_SYNC 5
 #define UDB_ERR_FORBIDDEN 6
 
-/* SHA-256 is deliberately handled by UDB, not Auth_Check(). */
-#define UDB_AUTHTYPE_SHA256 1001
-
 #define UDB_CHOPT_PROTECT_BANS 0x1
 #define UDB_CHOPT_LOCK_MODES 0x2
 #define UDB_CHOPT_LOCK_TOPIC 0x4

@@ -10,6 +10,16 @@ LoopStruct loop = {0};
 Configuration iConf = {0};
 Configuration tempiConf = {0};
 
+int udb_test_autodetect_type;
+int udb_test_autodetect_calls;
+
+int Auth_AutoDetectHashType(const char *hash)
+{
+    check_expected_ptr(hash);
+    udb_test_autodetect_calls++;
+    return udb_test_autodetect_type;
+}
+
 Cmode *find_channel_mode_handler(char letter)
 {
     check_expected_int(letter);

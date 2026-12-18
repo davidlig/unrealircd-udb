@@ -8,23 +8,36 @@ prerelease for UnrealIRCd 6.2.x.
 
 ## [4.0.0-rc4] - 2026-12-18
 
+### Changed
+
+- **Breaking:** `N::pass` verification is delegated to UnrealIRCd. The hash
+  after the `argon2id:` or `crypt:` prefix is classified with
+  `Auth_AutoDetectHashType()` and verified with `Auth_Check()`, so every native
+  UnrealIRCd hash type is accepted on every platform: today bcrypt (`$2a$`,
+  `$2b$`, `$2y$`) and Argon2, plus future native types without UDB changes.
+  Hashes that depend on the platform `crypt()` (`$1$`, `$5$`, `$6$`, `$y$`,
+  DES), plaintext values and certificate fingerprints never authenticate, on
+  any node (#17).
+
+### Removed
+
+- **Breaking:** `sha256:` password support. A node whose local store contains a
+  `sha256:` record refuses to open it (`UDB_NATIVE_OPEN_FAILED`), and snapshots
+  or mutations carrying `sha256:` are rejected. Before upgrading, run the Ares
+  IRC Services password repair with the previous module and replace any
+  remaining `sha256:` records; see *Password migration* in the technical
+  documentation (#17).
+
 ### Fixed
 
-- `N::pass` hashes of the form `crypt:$2a$…`, `crypt:$2b$…` and `crypt:$2y$…`
-  (bcrypt) are now verified with UnrealIRCd's bundled bcrypt implementation on
-  every platform. On Windows they previously never matched, because
-  UnrealIRCd's `crypt()` there only implements traditional DES. Other `crypt:`
-  formats still use the platform `crypt()` (#15, #16).
+- `crypt:$2a$…`, `crypt:$2b$…` and `crypt:$2y$…` (bcrypt) passwords now verify
+  on Windows, where UnrealIRCd's `crypt()` only implements traditional DES
+  (#15, #16).
 - `dist/udb.c` builds with UnrealIRCd's stock MSVC `/WX` module target without
   extra compiler flags: the block descriptor static assertion has a pre-C11
   fallback, `NTDDI_VERSION` / `_WIN32_WINNT` are defined with UnrealIRCd's
   values before `<windows.h>`, and the OCL epoch fallback no longer truncates a
   pointer on 64-bit Windows (#15, #16).
-
-### Changed
-
-- Documented which `crypt:` formats are available on each platform and
-  recommended `argon2id` or bcrypt hashes for networks that mix platforms.
 
 ### Thanks
 

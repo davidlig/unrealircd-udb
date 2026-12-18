@@ -468,21 +468,13 @@ static int udb_oper_record_valid(const char *value)
 
 static int udb_password_hash_valid(const char *value)
 {
-	size_t i;
 	if (!value || !*value)
 		return 0;
-	if (!strncmp(value, "argon2id:$argon2id$", 19))
-		return 1;
+	if (!strncmp(value, "argon2id:", 9))
+		return value[9] != '\0';
 	if (!strncmp(value, "crypt:", 6))
 		return value[6] != '\0';
-	if (strncmp(value, "sha256:", 7) || strlen(value + 7) != 64)
-		return 0;
-	for (i = 7; value[i]; i++)
-	{
-		if (!isxdigit((unsigned char)value[i]))
-			return 0;
-	}
-	return 1;
+	return 0;
 }
 
 static int udb_vhost_valid(const char *value)

@@ -85,12 +85,15 @@ Claves admitidas:
 Contraseñas aceptadas:
 
 ```text
-argon2id:$argon2id$...
-sha256:<64 hex>
+argon2id:<hash>
 crypt:<hash>
 ```
 
-Los tipos admitidos por `N::pass` son `argon2id`, `sha256` y `crypt`; su prefijo selecciona el algoritmo de autenticación. En SHA-256 se compara el SHA-256 hexadecimal de la contraseña enviada. Un hash `crypt` en formato bcrypt (`$2a$`, `$2b$` o `$2y$`) se verifica con la implementación de bcrypt incluida en UnrealIRCd en cualquier plataforma; cualquier otro hash `crypt` se verifica con el `crypt()` del sistema. En Linux con libxcrypt eso cubre formatos como `$1$`, `$5$`, `$6$`, `$y$` (yescrypt) y `$7$`, mientras que en Windows sólo está disponible DES tradicional, por lo que allí los demás formatos nunca autentican. Las redes que mezclan plataformas deben usar `argon2id` o hashes `crypt` bcrypt. `argon2id` es el formato recomendado para credenciales nuevas; `sha256` y `crypt` se mantienen por compatibilidad y deben migrarse en lugar de aprovisionarse para contraseñas nuevas. Las conexiones de cliente que envíen `/NICK nick:Password` o `/GHOST` deben usar TLS porque la contraseña proporcionada está presente en el comando IRC.
+`N::pass` admite los prefijos `argon2id:` y `crypt:`; el esquema de almacenamiento sólo exige uno de ellos seguido de un hash no vacío, por lo que un registro con cualquier otro valor (incluida la forma `sha256:` eliminada) se rechaza. El hash que sigue al prefijo lo clasifica y verifica el propio UnrealIRCd (`Auth_AutoDetectHashType()` y `Auth_Check()`), nunca código de UDB. Se acepta cualquier tipo de hash que UnrealIRCd verifique de forma nativa: hoy bcrypt (`$2a$`, `$2b$`, `$2y$`) y Argon2, y los tipos nativos futuros funcionan sin cambios en UDB. Los hashes que dependen del `crypt()` del sistema (`$1$`, `$5$`, `$6$`, `$y$`, DES), los valores en texto plano y las huellas de certificado se guardan y replican, pero nunca autentican en ningún nodo, de modo que todos los nodos dan el mismo resultado sea cual sea su plataforma. Usa Argon2id o bcrypt para las credenciales. Las conexiones de cliente que envíen `/NICK nick:Password` o `/GHOST` deben usar TLS porque la contraseña proporcionada está presente en el comando IRC.
+
+#### Migración de contraseñas
+
+`sha256:` deja de estar soportado. Un nodo cuyo almacenamiento local contenga un registro `sha256:` se niega a abrirlo (`UDB_NATIVE_OPEN_FAILED`), y los snapshots o mutaciones que traigan `sha256:` se rechazan. Antes de actualizar, con el módulo anterior: ejecuta la reparación de contraseñas de Ares IRC Services (`UdbPasswordRepairSubscriber` reescribe como `crypt:$2y$…` los registros `sha256:` de los nicks que conoce) y borra o sustituye los `sha256:` que queden. Los registros `crypt:` no nativos no bloquean el arranque ni la sincronización, pero sus usuarios no podrán identificarse hasta que se sustituyan. La actualización no modifica los datos en disco, así que volver al módulo anterior es seguro.
 
 El control de fallos de contraseña usa una tabla de 256 entradas indexada conceptualmente por perfil/IP. El valor por defecto es `5:60` y puede configurarse con `udb::password-flood` o sustituirse en runtime mediante `S::flood`. Las entradas caducadas se reutilizan, pero una tabla activa llena falla de forma cerrada para una pareja perfil/IP nueva en vez de expulsar una entrada activa y permitir intentos de spray.
 
@@ -781,8 +784,7 @@ Sus nueve propiedades son cadenas. La entrada raíz opcional ilustra NONE.
 `pass` transmite la cadena completa `argon2id:$argon2id$…`, codificada en Base64,
 para la contraseña pública de ejemplo `EXAMPLE-ONLY-CHANGE-ME` y el salt
 `udb-example-salt`. No reutilices estas credenciales de demostración. Los hashes
-admitidos `sha256:` y `crypt:` usan el mismo envoltorio `!s`; usa Argon2id para
-credenciales nuevas. `forbid` y `suspend` afectan a otros nicks de demostración,
+`crypt:` usan el mismo envoltorio `!s`; usa Argon2id para credenciales nuevas. `forbid` y `suspend` afectan a otros nicks de demostración,
 no a `alice`.
 
 Valor pass decodificado (antes de Base64):
