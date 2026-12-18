@@ -1360,15 +1360,11 @@ static int udb_native_password_type_allowed(int type)
 {
 	switch (type)
 	{
-	case AUTHTYPE_INVALID:
-	case AUTHTYPE_PLAINTEXT:
-	case AUTHTYPE_TLS_CLIENTCERT:
-	case AUTHTYPE_TLS_CLIENTCERTFP:
-	case AUTHTYPE_SPKIFP:
-	case AUTHTYPE_UNIXCRYPT:
-		return 0;
-	default:
+	case AUTHTYPE_BCRYPT:
+	case AUTHTYPE_ARGON2:
 		return 1;
+	default:
+		return 0;
 	}
 }
 

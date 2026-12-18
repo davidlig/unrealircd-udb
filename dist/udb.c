@@ -14562,8 +14562,8 @@ static int udb_password_hash_valid(const char *value)
 {
 	if (!value || !*value)
 		return 0;
-	if (!strncmp(value, "argon2id:", 9))
-		return value[9] != '\0';
+	if (!strncmp(value, "argon2id:$argon2id$", 19))
+		return 1;
 	if (!strncmp(value, "crypt:", 6))
 		return value[6] != '\0';
 	return 0;
@@ -21830,15 +21830,11 @@ static int udb_native_password_type_allowed(int type)
 {
 	switch (type)
 	{
-	case AUTHTYPE_INVALID:
-	case AUTHTYPE_PLAINTEXT:
-	case AUTHTYPE_TLS_CLIENTCERT:
-	case AUTHTYPE_TLS_CLIENTCERTFP:
-	case AUTHTYPE_SPKIFP:
-	case AUTHTYPE_UNIXCRYPT:
-		return 0;
-	default:
+	case AUTHTYPE_BCRYPT:
+	case AUTHTYPE_ARGON2:
 		return 1;
+	default:
+		return 0;
 	}
 }
 

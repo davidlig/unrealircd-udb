@@ -41,7 +41,7 @@ static void native_password_type_filters_daemon_detection(void **state)
         {AUTHTYPE_UNIXCRYPT, AUTHTYPE_INVALID, crypt, 6},
         {AUTHTYPE_BCRYPT, AUTHTYPE_BCRYPT, crypt, 6},
         {AUTHTYPE_ARGON2, AUTHTYPE_ARGON2, argon2, 9},
-        {7, 7, argon2, 9},
+        {7, AUTHTYPE_INVALID, argon2, 9},
     };
 
     udb_test_autodetect_calls = 0;
@@ -61,7 +61,10 @@ static void native_password_type_filters_daemon_detection(void **state)
     assert_int_equal(udb_test_autodetect_calls, calls);
 
     assert_true(udb_password_hash_valid(crypt));
-    assert_true(udb_password_hash_valid(argon2));
+    assert_true(udb_password_hash_valid("argon2id:$argon2id$v=19$x"));
+    assert_false(udb_password_hash_valid("argon2id:x"));
+    assert_false(udb_password_hash_valid("argon2id:$2y$04$abc"));
+    assert_false(udb_password_hash_valid("argon2id:$argon2i$v=19$x"));
     assert_false(udb_password_hash_valid("crypt:"));
     assert_false(udb_password_hash_valid("argon2id:"));
     assert_false(udb_password_hash_valid(""));

@@ -470,8 +470,8 @@ static int udb_password_hash_valid(const char *value)
 {
 	if (!value || !*value)
 		return 0;
-	if (!strncmp(value, "argon2id:", 9))
-		return value[9] != '\0';
+	if (!strncmp(value, "argon2id:$argon2id$", 19))
+		return 1;
 	if (!strncmp(value, "crypt:", 6))
 		return value[6] != '\0';
 	return 0;

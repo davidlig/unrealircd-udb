@@ -11,22 +11,24 @@ prerelease for UnrealIRCd 6.2.x.
 ### Changed
 
 - **Breaking:** `N::pass` verification is delegated to UnrealIRCd. The hash
-  after the `argon2id:` or `crypt:` prefix is classified with
-  `Auth_AutoDetectHashType()` and verified with `Auth_Check()`, so every native
-  UnrealIRCd hash type is accepted on every platform: today bcrypt (`$2a$`,
-  `$2b$`, `$2y$`) and Argon2, plus future native types without UDB changes.
-  Hashes that depend on the platform `crypt()` (`$1$`, `$5$`, `$6$`, `$y$`,
-  DES), plaintext values and certificate fingerprints never authenticate, on
+  after the `argon2id:$argon2id$` or `crypt:` prefix is classified with
+  `Auth_AutoDetectHashType()` and verified with `Auth_Check()`; only the bcrypt
+  (`$2a$`, `$2b$`, `$2y$`) and Argon2 types that UnrealIRCd implements natively
+  can authenticate, identically on every platform. Hashes that depend on the
+  platform `crypt()` (`$1$`, `$5$`, `$6$`, `$y$`, DES), plaintext values,
+  certificate fingerprints and any other detected type never authenticate, on
   any node (#17).
 
 ### Removed
 
 - **Breaking:** `sha256:` password support. A node whose local store contains a
-  `sha256:` record refuses to open it (`UDB_NATIVE_OPEN_FAILED`), and snapshots
-  or mutations carrying `sha256:` are rejected. Before upgrading, run the Ares
-  IRC Services password repair with the previous module and replace any
-  remaining `sha256:` records; see *Password migration* in the technical
-  documentation (#17).
+  `sha256:` record refuses to open it (`UDB_NATIVE_OPEN_FAILED`), so the module
+  fails to load and UnrealIRCd does not start (or the rehash fails). Snapshots
+  or mutations carrying `sha256:` are rejected, so upgraded nodes never become
+  READY while their authority still holds `sha256:` records. Before upgrading
+  any node, run the Ares IRC Services password repair with the previous module
+  and replace any remaining `sha256:` records; see *Password migration* in the
+  technical documentation (#17).
 
 ### Fixed
 
