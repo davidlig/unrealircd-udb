@@ -1356,26 +1356,21 @@ static void udb_nick_password_failure_notice(Client *client, UdbStorageProfile *
 		udb_send_service_notice(client, SKEY_NICKSERV, "Invalid password for %s.", nick);
 }
 
-static int udb_native_password_type_allowed(int type)
-{
-	switch (type)
-	{
-	case AUTHTYPE_BCRYPT:
-	case AUTHTYPE_ARGON2:
-		return 1;
-	default:
-		return 0;
-	}
-}
-
 static int udb_password_type(const char *stored_pass, const char **hash)
 {
 	int type;
+	int required;
 
 	if (!strncmp(stored_pass, "argon2id:", 9))
+	{
 		*hash = stored_pass + 9;
+		required = AUTHTYPE_ARGON2;
+	}
 	else if (!strncmp(stored_pass, "crypt:", 6))
+	{
 		*hash = stored_pass + 6;
+		required = AUTHTYPE_BCRYPT;
+	}
 	else
 	{
 		*hash = stored_pass;
@@ -1383,7 +1378,7 @@ static int udb_password_type(const char *stored_pass, const char **hash)
 	}
 
 	type = Auth_AutoDetectHashType(*hash);
-	return udb_native_password_type_allowed(type) ? type : AUTHTYPE_INVALID;
+	return type == required ? type : AUTHTYPE_INVALID;
 }
 
 static int udb_check_password(const char *pass, UdbStorageProfile *profile_rec, Client *client)

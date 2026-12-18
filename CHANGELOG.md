@@ -12,9 +12,9 @@ prerelease for UnrealIRCd 6.2.x.
 
 - **Breaking:** `N::pass` verification is delegated to UnrealIRCd. The hash
   after the `argon2id:$argon2id$` or `crypt:` prefix is classified with
-  `Auth_AutoDetectHashType()` and verified with `Auth_Check()`; only the bcrypt
-  (`$2a$`, `$2b$`, `$2y$`) and Argon2 types that UnrealIRCd implements natively
-  can authenticate, identically on every platform. Hashes that depend on the
+  `Auth_AutoDetectHashType()` and verified with `Auth_Check()`; `crypt:` only
+  authenticates bcrypt (`$2a$`, `$2b$`, `$2y$`) and `argon2id:` only Argon2id,
+  identically on every platform. Hashes that depend on the
   platform `crypt()` (`$1$`, `$5$`, `$6$`, `$y$`, DES), plaintext values,
   certificate fingerprints and any other detected type never authenticate, on
   any node (#17).

@@ -39,9 +39,14 @@ static void native_password_type_filters_daemon_detection(void **state)
         {AUTHTYPE_TLS_CLIENTCERTFP, AUTHTYPE_INVALID, crypt, 6},
         {AUTHTYPE_SPKIFP, AUTHTYPE_INVALID, crypt, 6},
         {AUTHTYPE_UNIXCRYPT, AUTHTYPE_INVALID, crypt, 6},
+        {AUTHTYPE_ARGON2, AUTHTYPE_INVALID, crypt, 6},
+        {7, AUTHTYPE_INVALID, crypt, 6},
         {AUTHTYPE_BCRYPT, AUTHTYPE_BCRYPT, crypt, 6},
-        {AUTHTYPE_ARGON2, AUTHTYPE_ARGON2, argon2, 9},
+        {AUTHTYPE_BCRYPT, AUTHTYPE_INVALID, argon2, 9},
+        {AUTHTYPE_UNIXCRYPT, AUTHTYPE_INVALID, argon2, 9},
+        {AUTHTYPE_PLAINTEXT, AUTHTYPE_INVALID, argon2, 9},
         {7, AUTHTYPE_INVALID, argon2, 9},
+        {AUTHTYPE_ARGON2, AUTHTYPE_ARGON2, argon2, 9},
     };
 
     udb_test_autodetect_calls = 0;
