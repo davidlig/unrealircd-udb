@@ -1126,7 +1126,7 @@ static void udb_ocl_ensure_epoch(void)
 		return;
 	if (!RAND_bytes(raw, (int)sizeof(raw)))
 	{
-		unsigned long fallback = (unsigned long)time(NULL) ^ (unsigned long)(void *)&udb_ocl_origins;
+		unsigned long fallback = (unsigned long)time(NULL) ^ (unsigned long)(uintptr_t)&udb_ocl_origins;
 
 		snprintf(udb_ocl_epoch, sizeof(udb_ocl_epoch), "%016lx", fallback);
 		return;

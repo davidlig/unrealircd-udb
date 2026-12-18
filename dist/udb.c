@@ -34,7 +34,7 @@ module
 #ifndef UDB_H
 #define UDB_H
 
-#define UDB_VERSION "4.0.0-rc3"
+#define UDB_VERSION "4.0.0-rc4"
 #define UDB_PROTOCOL_HEL "4"
 
 /* Block Identifiers */
@@ -153,6 +153,12 @@ module
 /* Keep windows.h from pulling winsock.h in before UnrealIRCd's winsock2.h. */
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NTDDI_VERSION
+#define NTDDI_VERSION 0x06010000
+#endif
+#ifndef _WIN32_WINNT
+#define _WIN32_WINNT 0x0601
 #endif
 #include <windows.h>
 #else
@@ -14811,8 +14817,13 @@ static const UdbBlockDescriptor udb_block_descriptors[] = {
 	{UDB_BLOCK_LINES, "Lines", UDB_BLOCK_MASK_K, &udb_block_schemas[5]},
 };
 
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(udb_block_descriptors) / sizeof(udb_block_descriptors[0]) == UDB_NUM_BLOCKS,
 			   "block descriptor table must cover every UDB block");
+#else
+typedef char udb_block_descriptors_cover_every_block
+	[(sizeof(udb_block_descriptors) / sizeof(udb_block_descriptors[0]) == UDB_NUM_BLOCKS) ? 1 : -1];
+#endif
 
 static const UdbBlockDescriptor *udb_block_descriptor(unsigned int index)
 {
@@ -18949,7 +18960,7 @@ static void udb_ocl_ensure_epoch(void)
 		return;
 	if (!RAND_bytes(raw, (int)sizeof(raw)))
 	{
-		unsigned long fallback = (unsigned long)time(NULL) ^ (unsigned long)(void *)&udb_ocl_origins;
+		unsigned long fallback = (unsigned long)time(NULL) ^ (unsigned long)(uintptr_t)&udb_ocl_origins;
 
 		snprintf(udb_ocl_epoch, sizeof(udb_ocl_epoch), "%016lx", fallback);
 		return;
@@ -21903,6 +21914,8 @@ static int udb_password_type(const char *stored_pass, const char **hash)
 	if (!strncmp(stored_pass, "crypt:", 6))
 	{
 		*hash = stored_pass + 6;
+		if (!strncmp(*hash, "$2a$", 4) || !strncmp(*hash, "$2b$", 4) || !strncmp(*hash, "$2y$", 4))
+			return AUTHTYPE_BCRYPT;
 		return AUTHTYPE_UNIXCRYPT;
 	}
 	*hash = stored_pass;

@@ -686,8 +686,13 @@ static const UdbBlockDescriptor udb_block_descriptors[] = {
 	{UDB_BLOCK_LINES, "Lines", UDB_BLOCK_MASK_K, &udb_block_schemas[5]},
 };
 
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(udb_block_descriptors) / sizeof(udb_block_descriptors[0]) == UDB_NUM_BLOCKS,
 			   "block descriptor table must cover every UDB block");
+#else
+typedef char udb_block_descriptors_cover_every_block
+	[(sizeof(udb_block_descriptors) / sizeof(udb_block_descriptors[0]) == UDB_NUM_BLOCKS) ? 1 : -1];
+#endif
 
 static const UdbBlockDescriptor *udb_block_descriptor(unsigned int index)
 {

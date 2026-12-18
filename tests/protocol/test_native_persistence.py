@@ -161,6 +161,25 @@ def test_snapshot_password_addition_renames_online_guest_without_disconnect(node
         assert any(' 307 ' in line for line in client.request('WHOIS bob'))
 
 
+def test_snapshot_crypt_bcrypt_password_identifies_nickname(node_factory):
+    node = node_factory(ready=False, expected_state=None, peers=['peer.test'], propagator='peer.test')
+    with Peer(node) as peer:
+        peer.synchronize({'N': {'bob': None,
+                                'bob::pass': 'crypt:$2y$04$/6WBzDUJhGF5RJFyDEsqdum6DaAPV0xpyG48yeE9jgWDnmQzKur8S'}})
+        time.sleep(0.3)
+        assert any('Database readiness: READY' in line for line in server_query(peer, 'STATUS'))
+        client = node.client('observer')
+        replies = client.request('NICK bob:wrongpass')
+        assert any('Invalid password for bob.' in line for line in replies), replies
+        assert not any('You are now identified for nickname bob' in line for line in replies), replies
+        replies = client.request('WHOIS bob')
+        assert not any(' 307 ' in line for line in replies), replies
+        replies = client.request('NICK bob:password')
+        assert any('You are now identified for nickname bob' in line for line in replies), replies
+        replies = client.request('WHOIS bob')
+        assert any(' 307 ' in line for line in replies), replies
+
+
 def test_native_fresh_files_and_local_readiness(node_factory):
     node = node_factory(settings='cache-size 268435456;')
     files = node.data_dir / 'udb'

@@ -1375,6 +1375,8 @@ static int udb_password_type(const char *stored_pass, const char **hash)
 	if (!strncmp(stored_pass, "crypt:", 6))
 	{
 		*hash = stored_pass + 6;
+		if (!strncmp(*hash, "$2a$", 4) || !strncmp(*hash, "$2b$", 4) || !strncmp(*hash, "$2y$", 4))
+			return AUTHTYPE_BCRYPT;
 		return AUTHTYPE_UNIXCRYPT;
 	}
 	*hash = stored_pass;
