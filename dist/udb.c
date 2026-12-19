@@ -21863,7 +21863,8 @@ static int udb_check_password(const char *pass, UdbStorageProfile *profile_rec, 
 
 	if (!pass || !profile_rec)
 		return 0;
-	add_fake_lag(client, UDB_PASSWORD_CHECK_FAKE_LAG_MS);
+	if (client)
+		add_fake_lag(client, UDB_PASSWORD_CHECK_FAKE_LAG_MS);
 	if (udb_password_flooded(profile_rec, client))
 		return 0;
 	pass_rec = udb_nick_field(profile_rec, NKEY_PASS);

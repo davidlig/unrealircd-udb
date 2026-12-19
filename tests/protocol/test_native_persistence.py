@@ -235,6 +235,24 @@ def test_snapshot_unix_crypt_passwords_do_not_identify_nicknames(node_factory):
             assert not any(' 307 ' in line for line in replies), replies
 
 
+def test_snapshot_crypt_prefix_rejects_argon2id_hash(node_factory):
+    node = node_factory(ready=False, expected_state=None, peers=['peer.test'], propagator='peer.test')
+    with Peer(node) as peer:
+        peer.synchronize({'N': {
+            'erin': None,
+            'erin::pass': ('crypt:$argon2id$v=19$m=19456,t=2,p=1$dWRiLWV4YW1wbGUtc2FsdA'
+                           '$i5Orjj4GOgK7ORVIoiTYp+9CFRLbOifSIkDenWCrFVo'),
+        }})
+        time.sleep(0.3)
+        assert any('Database readiness: READY' in line for line in server_query(peer, 'STATUS'))
+        client = node.client('observer_erin')
+        replies = client.request('NICK erin:EXAMPLE-ONLY-CHANGE-ME')
+        assert any('Invalid password for erin.' in line for line in replies), replies
+        assert not any('You are now identified' in line for line in replies), replies
+        replies = client.request('WHOIS erin')
+        assert not any(' 307 ' in line for line in replies), replies
+
+
 def test_native_fresh_files_and_local_readiness(node_factory):
     node = node_factory(settings='cache-size 268435456;')
     files = node.data_dir / 'udb'
