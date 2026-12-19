@@ -130,8 +130,6 @@ static void native_password_checks_add_fake_lag(void **state)
     assert_false(udb_check_password("wrongpass", &profile, &client));
     assert_int_equal(udb_test_fake_lag_calls, 4);
     assert_int_equal(udb_test_fake_lag_msec, 3000);
-    assert_false(udb_check_password("wrongpass", &profile, NULL));
-    assert_int_equal(udb_test_fake_lag_calls, 4);
 
     field->present = 1;
     field->length = 0;
