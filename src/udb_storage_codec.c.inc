@@ -337,7 +337,6 @@ static UdbStorageResult udb_storage_key_hash(const UdbStorageRow *row, unsigned 
 	context = EVP_MD_CTX_new();
 	if (!context)
 		return UDB_STORAGE_ERROR;
-	/* Reuse one context for both domains; no per-component allocations. */
 	success = udb_storage_hash_components(context, row, depth, entity_domain, sizeof(entity_domain), entity) &&
 			  udb_storage_hash_components(context, row, row->depth, key_domain, sizeof(key_domain), key);
 	EVP_MD_CTX_free(context);

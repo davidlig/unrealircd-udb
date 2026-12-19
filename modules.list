@@ -2,12 +2,12 @@
 module "third/udb"
 {
 	description "UDB 4 (Unreal DataBase) distributed nick/channel/IP management & sync";
-	version "4.0.0-rc3";
+	version "4.0.0-rc4";
 	author "David Abuín Fontán ('davidlig')";
 	documentation "https://github.com/davidlig/unrealircd-udb";
 	troubleshooting "In case of problems, report issues at https://github.com/davidlig/unrealircd-udb/issues";
 	source "https://raw.githubusercontent.com/davidlig/unrealircd-udb/main/dist/udb.c";
-	sha256sum "a165a04497cc94055423bedf4cc4018d8a3e39a6b85d36325f301f8ffac4bdbf";
+	sha256sum "737f8c94bb377548a026ba2ff9b8fd5296eacebb87da4af01495c4ac73fbbc15";
 	min-unrealircd-version "6.2.*";
 	post-install-text
 	{

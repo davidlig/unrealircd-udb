@@ -399,7 +399,7 @@ static int udb_channel_modes_record_valid(const char *value)
 static int udb_user_mode_letter_valid(char c)
 {
 	Umode *um;
-	if (c == 'o') /* +o is strictly forbidden in N::modes */
+	if (c == 'o')
 		return 0;
 	if (!isalpha((unsigned char)c))
 		return 0;
@@ -468,21 +468,13 @@ static int udb_oper_record_valid(const char *value)
 
 static int udb_password_hash_valid(const char *value)
 {
-	size_t i;
 	if (!value || !*value)
 		return 0;
 	if (!strncmp(value, "argon2id:$argon2id$", 19))
 		return 1;
 	if (!strncmp(value, "crypt:", 6))
 		return value[6] != '\0';
-	if (strncmp(value, "sha256:", 7) || strlen(value + 7) != 64)
-		return 0;
-	for (i = 7; value[i]; i++)
-	{
-		if (!isxdigit((unsigned char)value[i]))
-			return 0;
-	}
-	return 1;
+	return 0;
 }
 
 static int udb_vhost_valid(const char *value)
@@ -686,8 +678,13 @@ static const UdbBlockDescriptor udb_block_descriptors[] = {
 	{UDB_BLOCK_LINES, "Lines", UDB_BLOCK_MASK_K, &udb_block_schemas[5]},
 };
 
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(udb_block_descriptors) / sizeof(udb_block_descriptors[0]) == UDB_NUM_BLOCKS,
 			   "block descriptor table must cover every UDB block");
+#else
+typedef char udb_block_descriptors_cover_every_block
+	[(sizeof(udb_block_descriptors) / sizeof(udb_block_descriptors[0]) == UDB_NUM_BLOCKS) ? 1 : -1];
+#endif
 
 static const UdbBlockDescriptor *udb_block_descriptor(unsigned int index)
 {

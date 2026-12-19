@@ -34,10 +34,9 @@ module
 #ifndef UDB_H
 #define UDB_H
 
-#define UDB_VERSION "4.0.0-rc3"
+#define UDB_VERSION "4.0.0-rc4"
 #define UDB_PROTOCOL_HEL "4"
 
-/* Block Identifiers */
 #define UDB_BLOCK_NICKS 'N'
 #define UDB_BLOCK_CHANNELS 'C'
 #define UDB_BLOCK_IPS 'I'
@@ -47,83 +46,69 @@ module
 
 #define UDB_NUM_BLOCKS 6
 
-/* Sub-record Keys */
+#define NKEY_ACCESS "access"
+#define NKEY_PASS "pass"
+#define NKEY_VHOST "vhost"
+#define NKEY_FORBID "forbid"
+#define NKEY_SUSPEND "suspend"
+#define NKEY_OPER "oper"
+#define NKEY_MODES "modes" /* Profile user modes (never +o) */
+#define NKEY_SNOMASKS "snomasks"
+#define NKEY_SWHOIS "swhois"
 
-/* Nick sub-records: N::<nick>::<key> <value> */
-#define NKEY_ACCESS "access"	 /* IP/CIDR access restriction */
-#define NKEY_PASS "pass"		 /* Password hash */
-#define NKEY_VHOST "vhost"		 /* Virtual host */
-#define NKEY_FORBID "forbid"	 /* Forbidden nick (value = reason) */
-#define NKEY_SUSPEND "suspend"	 /* Suspended nick (value = reason) */
-#define NKEY_OPER "oper"		 /* Operclass name string (e.g. "locop", "netadmin-with-override") */
-#define NKEY_MODES "modes"		 /* Profile user modes (never +o) */
-#define NKEY_SNOMASKS "snomasks" /* Desired snomask expression */
-#define NKEY_SWHOIS "swhois"	 /* Custom SWHOIS line */
+#define CKEY_FOUNDER "founder"
+#define CKEY_MODES "modes"
+#define CKEY_TOPIC "topic"
+#define CKEY_ACCESS "access"
+#define CKEY_FORBID "forbid"
+#define CKEY_SUSPEND "suspend"
+#define CKEY_OPTIONS "options"
 
-/* Channel sub-records: C::<#chan>::<key> <value> */
-#define CKEY_FOUNDER "founder" /* Founder nick */
-#define CKEY_MODES "modes"	   /* Locked channel modes */
-#define CKEY_TOPIC "topic"	   /* Persistent topic */
-#define CKEY_ACCESS "access"   /* Access list (has sub-records per nick) */
-#define CKEY_FORBID "forbid"   /* Forbidden channel (value = reason) */
-#define CKEY_SUSPEND "suspend" /* Suspended channel (value = reason) */
-#define CKEY_OPTIONS "options" /* Channel option flags (*N) */
+#define IKEY_CLONES "clones"
+#define IKEY_NOLINES "nolines"
+#define IKEY_HOST "host" /* Visible host overlay (never changes realhost) */
 
-/* IP sub-records: I::<ip|host>::<key> <value> */
-#define IKEY_CLONES "clones"   /* Max clones allowed (*N) */
-#define IKEY_NOLINES "nolines" /* Ban exception types (eg. GZQSTmc) */
-#define IKEY_HOST "host"	   /* Visible host overlay (never changes realhost) */
+#define SKEY_CRYPT_KEY "encryption_key"
+#define SKEY_SUFFIX "suffix"
+#define SKEY_NICKSERV "nickserv"
+#define SKEY_CHANSERV "chanserv"
+#define SKEY_IPSERV "ipserv"
+#define SKEY_CLONES "clones"
+#define SKEY_QUIT_CLONES "quit_clones"
+#define SKEY_FLOOD "flood"
+#define SKEY_PROPAGATOR "propagator"
 
-/* Settings sub-records: S::<key> <value> */
-#define SKEY_CRYPT_KEY "encryption_key" /* Host cloaking key */
-#define SKEY_SUFFIX "suffix"			/* Virtual host suffix */
-#define SKEY_NICKSERV "nickserv"		/* NickServ bot mask */
-#define SKEY_CHANSERV "chanserv"		/* ChanServ bot mask */
-#define SKEY_IPSERV "ipserv"			/* IpServ bot mask */
-#define SKEY_CLONES "clones"			/* Global max clones (*N) */
-#define SKEY_QUIT_CLONES "quit_clones"	/* Quit message for clone limit */
-#define SKEY_FLOOD "flood"				/* Password flood limit V:S */
-#define SKEY_PROPAGATOR "propagator"	/* Cluster authoritative propagator(s) */
+#define LKEY_OPTIONS "options"
 
-/* Link sub-records: L::<server>::<key> <value> */
-#define LKEY_OPTIONS "options" /* Link option flags (*N) */
-
-/* Line sub-records: K::<type>::<pattern>::<key> <value> */
-#define KKEY_MATCH_TYPE "match-type" /* Spamfilter match method: regex|simple */
-#define KKEY_TARGETS "targets"		 /* Canonical Spamfilter target letters */
-#define KKEY_ACTION "action"		 /* Dynamic Spamfilter action */
-#define KKEY_BAN_TIME "ban-time"	 /* Duration of sanction emitted on match */
-#define KKEY_EXPIRES "expires"		 /* Absolute Unix expiry timestamp */
-#define KKEY_REASON "reason"		 /* Ban reason */
+#define KKEY_MATCH_TYPE "match-type"
+#define KKEY_TARGETS "targets"
+#define KKEY_ACTION "action"
+#define KKEY_BAN_TIME "ban-time"
+#define KKEY_EXPIRES "expires"
+#define KKEY_REASON "reason"
 
 /* Spamfilter pattern encoding: K::F::b64:<RFC 4648 base64>::... */
 #define UDB_SPAMFILTER_B64_PREFIX "b64:"
 #define UDB_SPAMFILTER_PATTERN_MAX 3072
 #define UDB_TKL_SET_BY "UDB:managed"
 
-/* Error Codes (for DB ERR protocol messages) */
-#define UDB_ERR_NO_BLOCK 1	  /* Block does not exist */
-#define UDB_ERR_PARAMS 2	  /* Missing parameters */
-#define UDB_ERR_FATAL 3		  /* Fatal / internal error */
-#define UDB_ERR_SYNC_ACTIVE 4 /* Sync already in progress */
-#define UDB_ERR_NO_SYNC 5	  /* No sync was requested */
-#define UDB_ERR_FORBIDDEN 6	  /* Forbidden server */
+#define UDB_ERR_NO_BLOCK 1
+#define UDB_ERR_PARAMS 2
+#define UDB_ERR_FATAL 3
+#define UDB_ERR_SYNC_ACTIVE 4
+#define UDB_ERR_NO_SYNC 5
+#define UDB_ERR_FORBIDDEN 6
 
-/* SHA-256 is deliberately handled by UDB, not Auth_Check(). */
-#define UDB_AUTHTYPE_SHA256 1001
+#define UDB_CHOPT_PROTECT_BANS 0x1
+#define UDB_CHOPT_LOCK_MODES 0x2
+#define UDB_CHOPT_LOCK_TOPIC 0x4
+#define UDB_CHOPT_PERSISTENT 0x8
+#define UDB_CHOPT_OPER_ONLY 0x10
+#define UDB_CHOPT_SECURE_OPS 0x20
 
-/* Channel Option Flags (bitmask in C::<#chan>::options *<value>) */
-#define UDB_CHOPT_PROTECT_BANS 0x1 /* Only ban author can remove their bans */
-#define UDB_CHOPT_LOCK_MODES 0x2   /* Channel modes are locked */
-#define UDB_CHOPT_LOCK_TOPIC 0x4   /* Channel topic is locked */
-#define UDB_CHOPT_PERSISTENT 0x8   /* Keep the channel alive through native +P */
-#define UDB_CHOPT_OPER_ONLY 0x10   /* Restrict channel joins to IRC operators */
-#define UDB_CHOPT_SECURE_OPS 0x20  /* Restrict member rank changes */
+#define UDB_LNKOPT_DEBUG 0x1
 
-/* Link Option Flags (bitmask in L::<server>::options *<value>) */
-#define UDB_LNKOPT_DEBUG 0x1 /* Debug: receives all UDB mode changes */
-
-#endif /* UDB_H */
+#endif
 
 
 /*
@@ -153,6 +138,12 @@ module
 /* Keep windows.h from pulling winsock.h in before UnrealIRCd's winsock2.h. */
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NTDDI_VERSION
+#define NTDDI_VERSION 0x06010000
+#endif
+#ifndef _WIN32_WINNT
+#define _WIN32_WINNT 0x0601
 #endif
 #include <windows.h>
 #else
@@ -1124,9 +1115,9 @@ static UdbStorageResult udb_storage_cache_forget_range_locked(UdbStorageCache *c
 #define UDB_HASH_MIN_BUCKETS 2048
 #define UDB_HASH_LOAD_DENOMINATOR 4
 #define UDB_PASSWORD_FAILURE_SLOTS 256
+#define UDB_PASSWORD_CHECK_FAKE_LAG_MS 3000
 #define UDB_TKL_MASK_COMPONENT_MAX 127
 #define UDB_LINE_EXPIRY_SWEEP_MAX 64
-/* Operclass registry (OCL / OCLG) limits */
 #define UDB_OCL_MAX_CLASSES 1024
 #define UDB_OCL_STAGE_TIMEOUT 30
 #define UDB_OCL_DIGEST_HEX_LEN 64
@@ -1175,10 +1166,10 @@ typedef struct UdbPropagatorSelection
 
 typedef enum UdbValueType
 {
-	UDB_VAL_NONE = 0, /* No value allowed (container node) */
-	UDB_VAL_STRING,	  /* Typed non-empty string */
-	UDB_VAL_NUMERIC,  /* Typed unsigned numeric scalar */
-	UDB_VAL_ANY		  /* Accepts both string and numeric */
+	UDB_VAL_NONE = 0,
+	UDB_VAL_STRING,
+	UDB_VAL_NUMERIC,
+	UDB_VAL_ANY
 } UdbValueType;
 
 typedef int (*UdbValFunc)(const char *value);
@@ -1626,10 +1617,8 @@ static void udb_send_service_notice(Client *target, const char *service_key, FOR
 	__attribute__((format(printf, 3, 4)));
 static int udb_ip_reapply_vhost(Client *client);
 static int udb_ip_safe_host(Client *client, const char *host);
-/* Runtime dispatcher; concrete per-block effects stay in their own modules. */
 static void udb_send_to_debugs(Client *source, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
 
-/* Operclass registry (OCL) and global operclass view (OCLG) */
 static Client *udb_ocl_find_server(const char *sid);
 static void udb_ocl_shutdown(void);
 static int udb_ocl_local_rebuild(void);
@@ -1664,17 +1653,13 @@ static int udb_is_debug_enabled(void);
 	unreal_log(level, "udb", event_id, client, "[UDB] " msg, ##__VA_ARGS__)
 #define udb_strdup(dest, src) safe_strdup(dest, src)
 
-#endif /* UDB_INTERNAL_H */
+#endif
 
 
 ModuleHeader MOD_HEADER = {"third/udb", UDB_VERSION,
 						   "UDB 4 - Unreal Database System (nick/channel/IP registration & sync)",
 						   "David Abuín Fontán ('davidlig')", "unrealircd-6"};
 
-/* Implementation units share one translation unit. Shared declarations in
- * udb_internal.h allow static helpers to cross subsystem boundaries. */
-
-/* Exclusive native binary persistence and bounded immutable queries. */
 /* Inlined: udb_storage_cache.c.inc */
 /*
  * UDB 4 native storage: charged allocations and a lazy, bounded LRU page cache.
@@ -2539,7 +2524,6 @@ done:
 	return result;
 }
 
-/* Replacement references contain zero (removed), one or two (split) nodes. */
 static UdbStorageResult udb_storage_catalog_edit_node(UdbStorageCatalogEdit *edit, const UdbStorageCatalogRoot *root,
 													  UdbStorageCatalogRoot replacement[2], unsigned int *replacements)
 {
@@ -3325,7 +3309,6 @@ static UdbStorageResult udb_storage_key_hash(const UdbStorageRow *row, unsigned 
 	context = EVP_MD_CTX_new();
 	if (!context)
 		return UDB_STORAGE_ERROR;
-	/* Reuse one context for both domains; no per-component allocations. */
 	success = udb_storage_hash_components(context, row, depth, entity_domain, sizeof(entity_domain), entity) &&
 			  udb_storage_hash_components(context, row, row->depth, key_domain, sizeof(key_domain), key);
 	EVP_MD_CTX_free(context);
@@ -4703,7 +4686,6 @@ static UdbStorageResult udb_storage_fragment_builder_add(UdbStorageFragmentBuild
 	key.value.data = NULL;
 	key.value.length = 0;
 	key.number = 0;
-	/* Encode the last key into separate scratch before touching state. */
 	result = udb_storage_row_encode(&key, builder->payload, UDB_STORAGE_PAGE_PAYLOAD, &key_length);
 	if (result != UDB_STORAGE_OK)
 		return result;
@@ -6652,7 +6634,6 @@ static UdbStorageResult udb_storage_mutation_prepare(UdbStorageEngine *engine, c
 			return normalized;
 		if (normalized == UDB_STORAGE_OK)
 		{
-			/* Normalization clears children, preserving any explicit parent. */
 			UdbStorageResult found =
 				udb_storage_block_lookup(engine->cache, engine->files + block, base->blocks + block, &clear,
 										 work->restore_bytes, sizeof(work->restore_bytes), &work->restore);
@@ -7606,7 +7587,7 @@ static UdbStorageResult udb_storage_orphan_remove(UdbStorageDirectory *directory
 	 * Windows. It never provisions/truncates a file, and retains exclusive access. */
 	UdbStorageResult result = udb_storage_file_open(directory, name, 3, &file);
 	if (result != UDB_STORAGE_OK)
-		return UDB_STORAGE_OK; /* Foreign, unsafe, locked or vanished: preserve. */
+		return UDB_STORAGE_OK;
 	UdbStoragePage page;
 	int owned = udb_storage_file_read(&file, 0, bytes, UDB_STORAGE_PAGE_SIZE) == UDB_STORAGE_OK &&
 				udb_storage_page_decode(bytes, UDB_STORAGE_PAGE_SIZE, &page) == UDB_STORAGE_OK &&
@@ -8717,7 +8698,6 @@ static UdbStorageResult udb_storage_block_iterator_create(UdbStorageCache *cache
 		if (result != UDB_STORAGE_OK)
 			goto fail;
 		iterator->has_prefix = 1;
-		/* K type-only prefixes cover multiple entity partitions. */
 		if (prefix->block != 'K' || prefix->depth >= 2)
 		{
 			result = udb_storage_key_hash(prefix, hash, &partition);
@@ -9544,7 +9524,6 @@ static UdbStorageResult udb_storage_rebuild_create(UdbStorageCache *cache, UdbSt
 	rebuild->source = *source;
 	rebuild->next_object = next_object;
 	rebuild->output_allowance = UDB_STORAGE_COMPACTION_MAX;
-	/* Scan only this base partition, against the immutable old root. */
 	lower[0] = upper[0] = position->block;
 	lower[1] = upper[1] = 1;
 	lower[2] = upper[2] = (unsigned char)(position->partition >> 8);
@@ -11615,7 +11594,6 @@ static int udb_storage_sort_compare(UdbStorageSortTable *table, const UdbStorage
 	UdbStorageRecord left, right;
 	if (a->partition != b->partition)
 		return a->partition < b->partition ? -1 : 1;
-	/* Entries were validated before admission and their copied bytes are private. */
 	if (udb_storage_record_decode(table->bytes + a->offset, a->length, &left) != UDB_STORAGE_OK ||
 		udb_storage_record_decode(table->bytes + b->offset, b->length, &right) != UDB_STORAGE_OK)
 		abort();
@@ -11866,7 +11844,6 @@ static UdbStorageResult udb_storage_sort_scan_step(UdbStorageSort *sort)
 {
 	UdbStorageRecord record;
 	UdbStorageResult result;
-	/* Bounded CPU/read work too: at most 65,536 records per scan job. */
 	for (unsigned int i = 0; i < 65536; i++)
 	{
 		unsigned int partition, slot;
@@ -11969,7 +11946,6 @@ static UdbStorageResult udb_storage_sort_step(UdbStorageSort *sort)
 			result = udb_storage_raw_writer_add(sort->writer, sort->bytes, length);
 		if (result == UDB_STORAGE_LIMIT)
 		{
-			/* Conservative reserve for the eventual run-directory COW path. */
 			uint64_t size;
 			UdbStorageResult sized = udb_storage_file_size(sort->files + sort->output, &size);
 			if (sized != UDB_STORAGE_OK)
@@ -13412,9 +13388,7 @@ static UdbStorageResult udb_storage_block_object_bound(UdbStorageCache *cache, U
 
 /* End of udb_storage_validate.c.inc */
 
-/* Canonical wire path encoding and secret tuple classification */
 /* Inlined: udb_store.c.inc */
-/* Canonical path components */
 static int udb_path_encode_component(const char *raw, char *buf, size_t bufsz)
 {
 	static const char hex[] = "0123456789ABCDEF";
@@ -13479,7 +13453,7 @@ static int udb_path_decode_component(const char *encoded, char *buf, size_t bufs
 				return 0;
 
 			unsigned char val = (unsigned char)((high << 4) | low);
-			if (val == 0) /* Embedded null byte is rejected */
+			if (val == 0)
 				return 0;
 			/* Canonicality check: reject non-canonical percent-encoding when
 			 * udb_path_encode_component() would have emitted the byte literally */
@@ -13587,7 +13561,6 @@ static int udb_path_value_is_secret(const char *path)
 
 /* End of udb_store.c.inc */
 
-/* Configuration: daemon block parsing and UDB settings state */
 /* Inlined: udb_config.c.inc */
 static UdbConfig *udb_cfg = NULL;
 static int udb_config_seen_propagator = 0;
@@ -13844,8 +13817,6 @@ static int udb_config_postconf(void)
 			udb_sync_status = UDB_SYNC_DEGRADED;
 		}
 	}
-	/* HOOKTYPE_REHASH_COMPLETE: the new configuration is active, so rebuild
-	 * the local operclass inventory and publish any changes. */
 	udb_ocl_local_rebuild();
 	return 0;
 }
@@ -13876,7 +13847,6 @@ static int udb_config_run(ConfigFile *cf, ConfigEntry *ce, int type)
 		}
 	}
 
-	/* Persistent files always live in UnrealIRCd PERMDATADIR. */
 	udb_config_defaults();
 
 	return 1;
@@ -13919,7 +13889,6 @@ static int udb_suffix_valid(const char *value)
 	const unsigned char *p;
 	const char *label;
 
-	/* The derived label is 32 hexadecimal characters. */
 	if (!value || !*value || strlen(value) > HOSTLEN - 32 || value[0] != '.')
 		return 0;
 	label = value + 1;
@@ -14131,7 +14100,6 @@ finish:
 
 /* End of udb_config.c.inc */
 
-/* Pure business schema, bounded parsing, and foreground session lifetime */
 /* Inlined: udb_core.c.inc */
 #include <limits.h>
 #include <stdio.h>
@@ -14524,7 +14492,7 @@ static int udb_channel_modes_record_valid(const char *value)
 static int udb_user_mode_letter_valid(char c)
 {
 	Umode *um;
-	if (c == 'o') /* +o is strictly forbidden in N::modes */
+	if (c == 'o')
 		return 0;
 	if (!isalpha((unsigned char)c))
 		return 0;
@@ -14593,21 +14561,13 @@ static int udb_oper_record_valid(const char *value)
 
 static int udb_password_hash_valid(const char *value)
 {
-	size_t i;
 	if (!value || !*value)
 		return 0;
 	if (!strncmp(value, "argon2id:$argon2id$", 19))
 		return 1;
 	if (!strncmp(value, "crypt:", 6))
 		return value[6] != '\0';
-	if (strncmp(value, "sha256:", 7) || strlen(value + 7) != 64)
-		return 0;
-	for (i = 7; value[i]; i++)
-	{
-		if (!isxdigit((unsigned char)value[i]))
-			return 0;
-	}
-	return 1;
+	return 0;
 }
 
 static int udb_vhost_valid(const char *value)
@@ -14811,8 +14771,13 @@ static const UdbBlockDescriptor udb_block_descriptors[] = {
 	{UDB_BLOCK_LINES, "Lines", UDB_BLOCK_MASK_K, &udb_block_schemas[5]},
 };
 
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
 _Static_assert(sizeof(udb_block_descriptors) / sizeof(udb_block_descriptors[0]) == UDB_NUM_BLOCKS,
 			   "block descriptor table must cover every UDB block");
+#else
+typedef char udb_block_descriptors_cover_every_block
+	[(sizeof(udb_block_descriptors) / sizeof(udb_block_descriptors[0]) == UDB_NUM_BLOCKS) ? 1 : -1];
+#endif
 
 static const UdbBlockDescriptor *udb_block_descriptor(unsigned int index)
 {
@@ -14927,7 +14892,6 @@ static void udb_send_to_debugs(Client *source, const char *fmt, ...)
 
 /* End of udb_core.c.inc */
 /* Inlined: udb_native_read.c.inc */
-/* Stable process-local ownership shared by staging and mutations. */
 static uint64_t udb_native_owner_sequence;
 static uint64_t udb_native_owner_next(void)
 {
@@ -15632,7 +15596,6 @@ static UdbStorageResult udb_native_block_profiles_validate(UdbStorageEngine *eng
 
 /* End of udb_native_schema.c.inc */
 
-/* Dynamic connected service clients and service-originated notices */
 /* Inlined: udb_services.c.inc */
 /* Resolve a unique live ULine user for this operation; missing or ambiguous
  * matches fall back to &me. The returned Client is borrowed, never cached. */
@@ -15705,7 +15668,6 @@ static void udb_send_service_notice(Client *target, const char *service_key, FOR
 
 /* End of udb_services.c.inc */
 
-/* Staged synchronization sessions: HEL capability and transfer state */
 /* Inlined: udb_sync.c.inc */
 static unsigned long udb_sync_txid = 0;
 
@@ -15720,10 +15682,10 @@ struct UdbHelloPeer
 	int auth_received;
 	int local_selection_sent;
 	int reconciliation_offered;
-	int ocl_capable;	 /* Peer advertised the mandatory OCL token. */
-	int oclg_subscribed; /* Peer requested the OCLG consumer view. */
-	int ocl_replayed;	 /* Inventories already replayed to this peer. */
-	int oclg_replayed;	 /* OCLG snapshot already sent for this peer instance. */
+	int ocl_capable;
+	int oclg_subscribed;
+	int ocl_replayed;
+	int oclg_replayed;
 	int remote_epoch_known;
 	char remote_epoch[UDB_OCL_EPOCH_LEN + 1];
 	UdbHelloPeer *next;
@@ -16723,7 +16685,6 @@ static void udb_sync_server_quit(Client *client)
 
 /* End of udb_sync.c.inc */
 
-/* Pinned native snapshot senders and typed wire values. */
 /* Inlined: udb_native_effects.c.inc */
 /* Durable publication projection. Reads use the receipt's exact generations,
  * never whichever newer group happens to be current during foreground work. */
@@ -17343,7 +17304,6 @@ EVENT(udb_native_receive_tick_event)
 	if (!udb_ctx || !udb_ctx->storage)
 		return;
 	UdbStorageEngine *engine = udb_ctx->storage;
-	/* Completion work is bounded even when a large PUT burst has accumulated. */
 	for (unsigned int i = 0; i < 1024; i++)
 	{
 		UdbStorageJob *job = NULL;
@@ -17381,7 +17341,7 @@ EVENT(udb_native_receive_tick_event)
 		int unavailable = engine->failed || engine->stopping || !engine->admission;
 		udb_storage_mutex_unlock(&engine->mutex);
 		if (unavailable)
-			udb_native_receive_drop(round); /* recovery validates and discards pending roots */
+			udb_native_receive_drop(round);
 		else
 			udb_native_receive_submit(round, UDB_STORAGE_STAGE_ABORT, NULL, 0, &round->abort_job);
 	}
@@ -17614,7 +17574,6 @@ static int udb_native_send_step(UdbNativeSendRound *round, Client *server, UdbNa
 			return 0;
 		size_t queued = DBufLength(&server->local->sendQ);
 		size_t maximum = get_sendq(server);
-		/* Reserve one maximum-sized row before advancing the iterator. */
 		if (queued >= maximum || maximum - queued < UDB_S2S_LINE_MAX)
 			return 1;
 		result = udb_storage_block_iterator_next(round->iterator, &record);
@@ -17829,7 +17788,6 @@ static UdbStorageResult udb_native_value_decode(const char *wire, UdbStorageRow 
 
 /* End of udb_native_wire.c.inc */
 
-/* Operclass registry: local inventory, OCL propagation and OCLG view */
 /* Inlined: udb_operclasses.c.inc */
 /* OCL is the distributed source of truth about the operclasses each
  * participant IRCd currently has loaded.  OCLG is a derived projection (the
@@ -18067,8 +18025,6 @@ static void udb_ocl_membership_rebuild(void)
 	udb_ocl_membership_prune_invisible();
 	udb_ocl_purge_nonmembers();
 }
-
-/* Canonical serialization and digests */
 
 typedef struct UdbOclBuf
 {
@@ -18317,8 +18273,6 @@ static int udb_oclg_view_digest(UdbOclInventory *view, int ready, unsigned char 
 	return ok;
 }
 
-/* Local inventory construction */
-
 typedef struct UdbOclClassNode
 {
 	char name[OPERCLASSLEN + 1];
@@ -18361,7 +18315,6 @@ static int udb_ocl_effective_of(UdbOclClassNode *nodes, unsigned int count, unsi
 	}
 	if (node->state == 1)
 	{
-		/* Parent chain re-entered the node: cycle. */
 		node->state = 3;
 		return 0;
 	}
@@ -18468,8 +18421,6 @@ done:
 	return inv;
 }
 
-/* Local publish, send and replay */
-
 static void udb_ocl_send_inventory_to(Client *to, const char *origin_sid, UdbOclInventory *inv)
 {
 	unsigned int i;
@@ -18575,8 +18526,6 @@ static int udb_oclg_push(Client *to)
 	return 1;
 }
 
-/* OCL receive path */
-
 static void udb_ocl_stage_discard(UdbOclOrigin *origin)
 {
 	udb_ocl_free_inventory(origin->staging);
@@ -18630,12 +18579,12 @@ static void udb_ocl_handle_begin(Client *direct_peer, const char *parv[])
 		return;
 
 	if (udb_ocl_epoch_retired(origin, epoch))
-		return; /* frames from a superseded epoch are stale */
+		return;
 
 	if (origin->accepted_valid && !strcmp(origin->accepted_epoch, epoch))
 	{
 		if (generation < origin->accepted_generation)
-			return; /* stale */
+			return;
 		if (generation == origin->accepted_generation)
 		{
 			if (origin->accepted_count != count || strcmp(origin->accepted_digest, digest))
@@ -18647,9 +18596,9 @@ static void udb_ocl_handle_begin(Client *direct_peer, const char *parv[])
 				return;
 			}
 			if (origin->current && !strcmp(origin->current->epoch, epoch) && origin->current->generation == generation)
-				return; /* already committed */
+				return;
 			if (origin->staging && !strcmp(origin->staging->epoch, epoch) && origin->staging->generation == generation)
-				return; /* already staging */
+				return;
 		}
 	}
 	else if (origin->accepted_valid && strcmp(origin->accepted_epoch, epoch))
@@ -18658,7 +18607,6 @@ static void udb_ocl_handle_begin(Client *direct_peer, const char *parv[])
 	}
 	else if (!origin->accepted_valid && origin->current)
 	{
-		/* Defensive compatibility for an origin created before watermark state. */
 		if (!strcmp(origin->current->epoch, epoch) && origin->current->generation > generation)
 			return;
 	}
@@ -18713,7 +18661,7 @@ static void udb_ocl_handle_item(Client *direct_peer, const char *parv[])
 		return;
 	st = origin->staging;
 	if (strcmp(st->epoch, epoch) || st->generation != generation)
-		return; /* stale or from a superseded epoch */
+		return;
 	for (i = 0; i < origin->stage_received; i++)
 	{
 		if (!strcmp(st->entries[i].name, name))
@@ -18749,7 +18697,7 @@ static void udb_ocl_handle_end(Client *direct_peer, const char *parv[])
 		return;
 	st = origin->staging;
 	if (strcmp(st->epoch, epoch) || st->generation != generation)
-		return; /* stale */
+		return;
 	if (!origin->accepted_valid || strcmp(origin->accepted_epoch, st->epoch) ||
 		origin->accepted_generation != st->generation || origin->accepted_count != st->count ||
 		strcmp(origin->accepted_digest, st->inventory_digest))
@@ -18949,7 +18897,7 @@ static void udb_ocl_ensure_epoch(void)
 		return;
 	if (!RAND_bytes(raw, (int)sizeof(raw)))
 	{
-		unsigned long fallback = (unsigned long)time(NULL) ^ (unsigned long)(void *)&udb_ocl_origins;
+		unsigned long fallback = (unsigned long)time(NULL) ^ (unsigned long)(uintptr_t)&udb_ocl_origins;
 
 		snprintf(udb_ocl_epoch, sizeof(udb_ocl_epoch), "%016lx", fallback);
 		return;
@@ -18958,8 +18906,6 @@ static void udb_ocl_ensure_epoch(void)
 		snprintf(udb_ocl_epoch + (i * 2), 3, "%02x", raw[i]);
 	udb_ocl_epoch[UDB_OCL_EPOCH_LEN] = '\0';
 }
-
-/* Registry completeness, OCLG projection */
 
 static UdbOclEntry *udb_ocl_find_entry(UdbOclInventory *inv, const char *name)
 {
@@ -19137,7 +19083,6 @@ static void udb_oclg_recompute(void)
 
 /* End of udb_operclasses.c.inc */
 
-/* Authorized real-time mutations: validation, effects, persistence, forwarding */
 /* Inlined: udb_mutation.c.inc */
 static const char *udb_propagator_policy(UdbContext *ctx)
 {
@@ -19824,7 +19769,6 @@ static void udb_native_mutation_complete(UdbStorageJob *job)
 
 /* End of udb_mutation.c.inc */
 
-/* S2S protocol handler: DB command parsing, routing, and server sync */
 /* Inlined: udb_protocol.c.inc */
 static int udb_send_db_to_one(Client *to, const char *fmt, ...)
 {
@@ -20534,7 +20478,6 @@ static int udb_protocol_init(ModuleInfo *modinfo)
 
 /* End of udb_protocol.c.inc */
 
-/* Nick management: registration, identification, ghost, vhost, oper */
 /* Inlined: udb_nicks.c.inc */
 #include <openssl/evp.h>
 
@@ -21104,7 +21047,6 @@ static void udb_nick_effects_revoke_snomasks(Client *client)
 	applied = fx->applied_snomask ? fx->applied_snomask : "";
 	if (!strcmp(current, applied))
 		udb_nick_snomask_materialize(client, fx->previous_snomask ? fx->previous_snomask : "");
-	/* Otherwise another source changed the value: preserve it. */
 	safe_free(fx->previous_snomask);
 	safe_free(fx->applied_snomask);
 	safe_free(fx->applied_snomask_expr);
@@ -21170,7 +21112,6 @@ static void udb_nick_effects_revoke_vhost(Client *client)
 	if (client->user && client->user->virthost && fx->applied_vhost[0] &&
 		!strcmp(client->user->virthost, fx->applied_vhost))
 		udb_nick_remove_vhost(client);
-	/* An external replacement is preserved. */
 	fx->vhost_owned = 0;
 	fx->applied_vhost[0] = '\0';
 }
@@ -21558,7 +21499,6 @@ static int udb_nick_grant_oper(Client *client, UdbStorageProfile *nick_rec, UdbS
 
 	if (IsOper(client) && !udb_oper_owned(client))
 	{
-		/* external oper: do not touch */
 		return 1;
 	}
 
@@ -21626,7 +21566,6 @@ static void udb_nick_revoke_oper(Client *client)
 
 	if (!IsOper(client))
 	{
-		/* Oper status was removed elsewhere: UDB keeps no claim over it. */
 		old_umodes = client->umodes & ALL_UMODES;
 		moddata_local_client(client, udb_nick_oper_owned_md).i = 0;
 		udb_nick_effects_revoke_oper_vhost(client);
@@ -21890,35 +21829,27 @@ static void udb_nick_password_failure_notice(Client *client, UdbStorageProfile *
 
 static int udb_password_type(const char *stored_pass, const char **hash)
 {
+	int type;
+	int required;
+
 	if (!strncmp(stored_pass, "argon2id:", 9))
 	{
 		*hash = stored_pass + 9;
-		return AUTHTYPE_ARGON2;
+		required = AUTHTYPE_ARGON2;
 	}
-	if (!strncmp(stored_pass, "sha256:", 7))
-	{
-		*hash = stored_pass + 7;
-		return UDB_AUTHTYPE_SHA256;
-	}
-	if (!strncmp(stored_pass, "crypt:", 6))
+	else if (!strncmp(stored_pass, "crypt:", 6))
 	{
 		*hash = stored_pass + 6;
-		return AUTHTYPE_UNIXCRYPT;
+		required = AUTHTYPE_BCRYPT;
 	}
-	*hash = stored_pass;
-	return AUTHTYPE_INVALID;
-}
+	else
+	{
+		*hash = stored_pass;
+		return AUTHTYPE_INVALID;
+	}
 
-static int udb_is_sha256_hash(const char *hash)
-{
-	size_t i;
-
-	if (!hash || strlen(hash) != 64)
-		return 0;
-	for (i = 0; hash[i]; i++)
-		if (!isxdigit((unsigned char)hash[i]))
-			return 0;
-	return 1;
+	type = Auth_AutoDetectHashType(*hash);
+	return type == required ? type : AUTHTYPE_INVALID;
 }
 
 static int udb_check_password(const char *pass, UdbStorageProfile *profile_rec, Client *client)
@@ -21930,7 +21861,10 @@ static int udb_check_password(const char *pass, UdbStorageProfile *profile_rec, 
 	int type;
 	int success;
 
-	if (!pass || !profile_rec || udb_password_flooded(profile_rec, client))
+	if (!pass || !profile_rec)
+		return 0;
+	add_fake_lag(client, UDB_PASSWORD_CHECK_FAKE_LAG_MS);
+	if (udb_password_flooded(profile_rec, client))
 		return 0;
 	pass_rec = udb_nick_field(profile_rec, NKEY_PASS);
 	if (!pass_rec || BadPtr(pass_rec->string))
@@ -21940,31 +21874,15 @@ static int udb_check_password(const char *pass, UdbStorageProfile *profile_rec, 
 	}
 	stored_pass = pass_rec->string;
 	type = udb_password_type(stored_pass, &hash);
-	if (type == AUTHTYPE_ARGON2 && strncmp(hash, "$argon2id$", 10))
-		type = AUTHTYPE_INVALID;
-	if (type == UDB_AUTHTYPE_SHA256 && !udb_is_sha256_hash(hash))
-		type = AUTHTYPE_INVALID;
 	if (type == AUTHTYPE_INVALID)
 	{
 		udb_password_failure_record(profile_rec, client, 0);
 		return 0;
 	}
-	if (type == UDB_AUTHTYPE_SHA256)
-	{
-		char digest[65];
-		sha256hash(digest, pass, strlen(pass));
-		char expected[64];
-		for (unsigned int i = 0; i < 64; i++)
-			expected[i] = hash[i] >= 'A' && hash[i] <= 'F' ? hash[i] + ('a' - 'A') : hash[i];
-		success = CRYPTO_memcmp(digest, expected, sizeof(expected)) == 0;
-	}
-	else
-	{
-		memset(&as, 0, sizeof(as));
-		as.type = type;
-		as.data = (char *)hash;
-		success = Auth_Check(client, &as, pass);
-	}
+	memset(&as, 0, sizeof(as));
+	as.type = type;
+	as.data = (char *)hash;
+	success = Auth_Check(client, &as, pass);
 	udb_password_failure_record(profile_rec, client, success);
 	return success;
 }
@@ -22483,7 +22401,6 @@ int udb_nicks_load(ModuleInfo *modinfo)
 
 /* End of udb_nicks.c.inc */
 
-/* Channel management: registration, founder, modes, topic, access */
 /* Inlined: udb_channels.c.inc */
 typedef struct UdbChannelModeState UdbChannelModeState;
 typedef struct UdbBanOwner UdbBanOwner;
@@ -23120,8 +23037,6 @@ static void udb_channel_remove_subrecord(UdbContext *ctx, Channel *channel, UdbS
 	}
 	else if (!strcmp(subkey, CKEY_SUSPEND))
 	{
-		/* Lifting a suspension restores the registered marker, founder +q,
-		 * modes, topic, OPER_ONLY +O, and persistent +P. */
 		UdbStorageField *mode_rec = udb_channel_field(chan_rec, CKEY_MODES);
 		UdbStorageField *topic_rec = udb_channel_field(chan_rec, CKEY_TOPIC);
 
@@ -23298,11 +23213,11 @@ static int udb_channel_pre_join_profile(Client *client, Channel *channel, const 
 	if (!chan_rec)
 		return HOOK_CONTINUE;
 	if (udb_channel_field(chan_rec, CKEY_FORBID))
-		return HOOK_CONTINUE; /* Let CAN_JOIN provide the numeric. */
+		return HOOK_CONTINUE;
 	if (udb_channel_field(chan_rec, CKEY_SUSPEND))
 		return HOOK_CONTINUE;
 	if (udb_channel_is_identified_founder(client, chan_rec))
-		return HOOK_ALLOW; /* Preserve the established founder exemption. */
+		return HOOK_ALLOW;
 	return HOOK_CONTINUE;
 }
 
@@ -23791,7 +23706,7 @@ static int udb_channel_blocks_secure_ops(Client *client, Channel *channel, int p
 			continue;
 		}
 		if (!target_name)
-			continue; /* Native MODE reports or ignores missing parameters. */
+			continue;
 		if (actor_rank == RANK_CHANOWNER)
 			continue;
 		if (what == MODE_ADD)
@@ -23799,7 +23714,7 @@ static int udb_channel_blocks_secure_ops(Client *client, Channel *channel, int p
 		if (actor_rank > mode_rank)
 			continue;
 		if (find_user(target_name, NULL) == client)
-			continue; /* Preserve native self-demotion rules. */
+			continue;
 		return 1;
 	}
 	return 0;
@@ -24075,7 +23990,6 @@ static int udb_channels_load(ModuleInfo *modinfo)
 
 /* End of udb_channels.c.inc */
 
-/* IP management: clones, nolines, host overrides */
 /* Inlined: udb_ips.c.inc */
 typedef struct UdbIpHostState UdbIpHostState;
 /* Track the I::host overlay UDB applied; revocation must preserve a later
@@ -24091,7 +24005,7 @@ static ModDataInfo *udb_base_cloak_md = NULL;
 
 typedef struct UdbBaseCloak
 {
-	Client *client; /* Bound only to the client that owns this ModData. */
+	Client *client;
 	char host[HOSTLEN + 1];
 } UdbBaseCloak;
 
@@ -24347,7 +24261,6 @@ static void udb_ip_set_nolines(const char *key, const char *value)
 		tkl_add_banexception(TKL_EXCEPTION, "*", key, NULL, "UDB Nolines Exemption", "UDB", 0, TStime(), 0, value, 0);
 }
 
-/* Visit exactly one nolines scalar per key, with no resident mask inventory. */
 static UdbStorageResult udb_ip_nolines_scan(UdbStorageRead *source, UdbStorageRead *replacement, int remove_missing)
 {
 	UdbStorageBlockIterator *iterator = NULL;
@@ -24827,7 +24740,6 @@ static int udb_ips_init(ModuleInfo *modinfo)
 
 /* End of udb_ips.c.inc */
 
-/* Distributed *lines: glines, zlines, shuns, qlines, spamfilters */
 /* Inlined: udb_lines.c.inc */
 static UdbLineExpiryPending *udb_line_expiry_pending = NULL;
 
@@ -25119,7 +25031,6 @@ static UdbStorageResult udb_line_apply_profile(UdbStorageProfile *line_rec)
 	type = udb_line_type(line_rec);
 	if (!type || !strchr("GZSQF", type) || !udb_line_runtime_pattern(line_rec, pattern, sizeof(pattern)))
 		return UDB_STORAGE_CORRUPT;
-	/* Complete native profile validation preceded durable publication. */
 	expiry_state = udb_line_expiry(line_rec, &expires);
 	if (expiry_state < 0)
 	{
@@ -25569,12 +25480,10 @@ static void udb_lines_shutdown(void)
 static void udb_lines_init(ModuleInfo *modinfo)
 {
 	(void)modinfo;
-	/* The shared one-second sync event invokes the lightweight K expiry sweep. */
 }
 
 /* End of udb_lines.c.inc */
 
-/* DBQ query command for users and opers */
 /* Inlined: udb_query.c.inc */
 /* Secret classification uses the canonical block/depth/property tuple, never
  * display text or a record's parent pointers. */
@@ -26004,7 +25913,6 @@ static void udb_query_init(ModuleInfo *modinfo)
 
 /* End of udb_query.c.inc */
 
-/* Engine, block, configuration, and module lifecycle coordination */
 /* Inlined: udb_lifecycle.c.inc */
 static char *udb_block_filepath(char letter)
 {
@@ -26206,7 +26114,6 @@ static int udb_engine_init(void)
 	}
 	else if (udb_ctx->authority_epoch_known)
 	{
-		/* Recovery has validated all six active roots and source metadata. */
 		udb_ready = 1;
 		udb_last_successful_sync = time(NULL);
 	}

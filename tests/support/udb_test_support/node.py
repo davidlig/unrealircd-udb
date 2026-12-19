@@ -79,6 +79,9 @@ class IrcClient:
                 lambda line: f" 001 {nickname} " in line,
                 f"IRC welcome for {nickname}",
             )
+        except ConnectionError as error:
+            self.close()
+            raise ConnectionError(f"{error}; lines={self.wire.lines}") from error
         except BaseException:
             self.close()
             raise
@@ -366,13 +369,38 @@ udb {{ {policy} {self.settings} }}
         """Readiness is a runtime protocol property, not a legacy text marker."""
         if expected != "READY":
             raise ValueError("use server DBQ STATUS for bootstrap assertions")
-        # Local BIND completion is consumed by the daemon event within 250 ms.
-        # One finite grace avoids treating a just-opened listener as readiness.
+        # Local BIND completion is consumed asynchronously by the daemon event
+        # loop after disk flush. On slow I/O, it can exceed the initial grace,
+        # so retry transient not-ready admission rejections until the deadline.
+        deadline = time.monotonic() + timeout
         time.sleep(0.35)
-        client = self.client("readiness")
+        last_error = None
+        while True:
+            if self.process.process.poll() is not None:
+                raise RuntimeError(
+                    f"UnrealIRCd exited ({self.process.process.returncode}):\n{self.log_text()}"
+                ) from last_error
+            log_offset = len(self.log_text())
+            try:
+                client = self.client("readiness")
+                break
+            except ConnectionError as error:
+                last_error = error
+                if self.process.process.poll() is not None:
+                    raise RuntimeError(
+                        f"UnrealIRCd exited ({self.process.process.returncode}):\n{self.log_text()}"
+                    ) from error
+                not_ready = (
+                    "UDB synchronization unavailable" in str(error)
+                    or "UDB_NOT_READY_DENY_CLIENT" in self.log_text()[log_offset:]
+                )
+                if not not_ready or time.monotonic() >= deadline:
+                    raise ConnectionError(f"{error}\n{self.log_text()[-2000:]}") from error
+                time.sleep(0.15)
         replies = client.request("OPER testoper operpass")
         assert any(" 381 " in line for line in replies), replies
-        replies = client.request("UDB STATUS", timeout=timeout)
+        remaining = max(1.0, deadline - time.monotonic())
+        replies = client.request("UDB STATUS", timeout=remaining)
         assert any("Database readiness: READY" in line for line in replies), (replies, self.log_text()[-2000:])
         return {"STATE": "READY"}
 

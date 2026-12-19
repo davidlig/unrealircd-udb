@@ -85,7 +85,6 @@ static UdbStorageResult udb_storage_rebuild_create(UdbStorageCache *cache, UdbSt
 	rebuild->source = *source;
 	rebuild->next_object = next_object;
 	rebuild->output_allowance = UDB_STORAGE_COMPACTION_MAX;
-	/* Scan only this base partition, against the immutable old root. */
 	lower[0] = upper[0] = position->block;
 	lower[1] = upper[1] = 1;
 	lower[2] = upper[2] = (unsigned char)(position->partition >> 8);

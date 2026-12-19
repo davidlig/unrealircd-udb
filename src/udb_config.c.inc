@@ -263,8 +263,6 @@ static int udb_config_postconf(void)
 			udb_sync_status = UDB_SYNC_DEGRADED;
 		}
 	}
-	/* HOOKTYPE_REHASH_COMPLETE: the new configuration is active, so rebuild
-	 * the local operclass inventory and publish any changes. */
 	udb_ocl_local_rebuild();
 	return 0;
 }
@@ -295,7 +293,6 @@ static int udb_config_run(ConfigFile *cf, ConfigEntry *ce, int type)
 		}
 	}
 
-	/* Persistent files always live in UnrealIRCd PERMDATADIR. */
 	udb_config_defaults();
 
 	return 1;
@@ -338,7 +335,6 @@ static int udb_suffix_valid(const char *value)
 	const unsigned char *p;
 	const char *label;
 
-	/* The derived label is 32 hexadecimal characters. */
 	if (!value || !*value || strlen(value) > HOSTLEN - 32 || value[0] != '.')
 		return 0;
 	label = value + 1;

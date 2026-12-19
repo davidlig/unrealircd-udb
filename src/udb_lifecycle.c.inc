@@ -208,7 +208,6 @@ static int udb_engine_init(void)
 	}
 	else if (udb_ctx->authority_epoch_known)
 	{
-		/* Recovery has validated all six active roots and source metadata. */
 		udb_ready = 1;
 		udb_last_successful_sync = time(NULL);
 	}

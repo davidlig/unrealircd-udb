@@ -9,6 +9,37 @@ Umode *usermodes = NULL;
 LoopStruct loop = {0};
 Configuration iConf = {0};
 Configuration tempiConf = {0};
+time_t timeofday;
+
+int udb_test_autodetect_type;
+int udb_test_autodetect_calls;
+int udb_test_auth_result;
+int udb_test_auth_calls;
+int udb_test_fake_lag_calls;
+long udb_test_fake_lag_msec;
+
+int Auth_AutoDetectHashType(const char *hash)
+{
+    check_expected_ptr(hash);
+    udb_test_autodetect_calls++;
+    return udb_test_autodetect_type;
+}
+
+int Auth_Check(Client *cptr, AuthConfig *as, const char *para)
+{
+    (void)cptr;
+    (void)as;
+    (void)para;
+    udb_test_auth_calls++;
+    return udb_test_auth_result;
+}
+
+void add_fake_lag(Client *client, long msec)
+{
+    (void)client;
+    udb_test_fake_lag_calls++;
+    udb_test_fake_lag_msec = msec;
+}
 
 Cmode *find_channel_mode_handler(char letter)
 {

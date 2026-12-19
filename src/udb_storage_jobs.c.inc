@@ -173,7 +173,6 @@ static UdbStorageResult udb_storage_mutation_prepare(UdbStorageEngine *engine, c
 			return normalized;
 		if (normalized == UDB_STORAGE_OK)
 		{
-			/* Normalization clears children, preserving any explicit parent. */
 			UdbStorageResult found =
 				udb_storage_block_lookup(engine->cache, engine->files + block, base->blocks + block, &clear,
 										 work->restore_bytes, sizeof(work->restore_bytes), &work->restore);

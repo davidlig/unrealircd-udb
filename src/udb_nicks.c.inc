@@ -576,7 +576,6 @@ static void udb_nick_effects_revoke_snomasks(Client *client)
 	applied = fx->applied_snomask ? fx->applied_snomask : "";
 	if (!strcmp(current, applied))
 		udb_nick_snomask_materialize(client, fx->previous_snomask ? fx->previous_snomask : "");
-	/* Otherwise another source changed the value: preserve it. */
 	safe_free(fx->previous_snomask);
 	safe_free(fx->applied_snomask);
 	safe_free(fx->applied_snomask_expr);
@@ -642,7 +641,6 @@ static void udb_nick_effects_revoke_vhost(Client *client)
 	if (client->user && client->user->virthost && fx->applied_vhost[0] &&
 		!strcmp(client->user->virthost, fx->applied_vhost))
 		udb_nick_remove_vhost(client);
-	/* An external replacement is preserved. */
 	fx->vhost_owned = 0;
 	fx->applied_vhost[0] = '\0';
 }
@@ -1030,7 +1028,6 @@ static int udb_nick_grant_oper(Client *client, UdbStorageProfile *nick_rec, UdbS
 
 	if (IsOper(client) && !udb_oper_owned(client))
 	{
-		/* external oper: do not touch */
 		return 1;
 	}
 
@@ -1098,7 +1095,6 @@ static void udb_nick_revoke_oper(Client *client)
 
 	if (!IsOper(client))
 	{
-		/* Oper status was removed elsewhere: UDB keeps no claim over it. */
 		old_umodes = client->umodes & ALL_UMODES;
 		moddata_local_client(client, udb_nick_oper_owned_md).i = 0;
 		udb_nick_effects_revoke_oper_vhost(client);
@@ -1362,35 +1358,27 @@ static void udb_nick_password_failure_notice(Client *client, UdbStorageProfile *
 
 static int udb_password_type(const char *stored_pass, const char **hash)
 {
+	int type;
+	int required;
+
 	if (!strncmp(stored_pass, "argon2id:", 9))
 	{
 		*hash = stored_pass + 9;
-		return AUTHTYPE_ARGON2;
+		required = AUTHTYPE_ARGON2;
 	}
-	if (!strncmp(stored_pass, "sha256:", 7))
-	{
-		*hash = stored_pass + 7;
-		return UDB_AUTHTYPE_SHA256;
-	}
-	if (!strncmp(stored_pass, "crypt:", 6))
+	else if (!strncmp(stored_pass, "crypt:", 6))
 	{
 		*hash = stored_pass + 6;
-		return AUTHTYPE_UNIXCRYPT;
+		required = AUTHTYPE_BCRYPT;
 	}
-	*hash = stored_pass;
-	return AUTHTYPE_INVALID;
-}
+	else
+	{
+		*hash = stored_pass;
+		return AUTHTYPE_INVALID;
+	}
 
-static int udb_is_sha256_hash(const char *hash)
-{
-	size_t i;
-
-	if (!hash || strlen(hash) != 64)
-		return 0;
-	for (i = 0; hash[i]; i++)
-		if (!isxdigit((unsigned char)hash[i]))
-			return 0;
-	return 1;
+	type = Auth_AutoDetectHashType(*hash);
+	return type == required ? type : AUTHTYPE_INVALID;
 }
 
 static int udb_check_password(const char *pass, UdbStorageProfile *profile_rec, Client *client)
@@ -1402,7 +1390,10 @@ static int udb_check_password(const char *pass, UdbStorageProfile *profile_rec, 
 	int type;
 	int success;
 
-	if (!pass || !profile_rec || udb_password_flooded(profile_rec, client))
+	if (!pass || !profile_rec)
+		return 0;
+	add_fake_lag(client, UDB_PASSWORD_CHECK_FAKE_LAG_MS);
+	if (udb_password_flooded(profile_rec, client))
 		return 0;
 	pass_rec = udb_nick_field(profile_rec, NKEY_PASS);
 	if (!pass_rec || BadPtr(pass_rec->string))
@@ -1412,31 +1403,15 @@ static int udb_check_password(const char *pass, UdbStorageProfile *profile_rec, 
 	}
 	stored_pass = pass_rec->string;
 	type = udb_password_type(stored_pass, &hash);
-	if (type == AUTHTYPE_ARGON2 && strncmp(hash, "$argon2id$", 10))
-		type = AUTHTYPE_INVALID;
-	if (type == UDB_AUTHTYPE_SHA256 && !udb_is_sha256_hash(hash))
-		type = AUTHTYPE_INVALID;
 	if (type == AUTHTYPE_INVALID)
 	{
 		udb_password_failure_record(profile_rec, client, 0);
 		return 0;
 	}
-	if (type == UDB_AUTHTYPE_SHA256)
-	{
-		char digest[65];
-		sha256hash(digest, pass, strlen(pass));
-		char expected[64];
-		for (unsigned int i = 0; i < 64; i++)
-			expected[i] = hash[i] >= 'A' && hash[i] <= 'F' ? hash[i] + ('a' - 'A') : hash[i];
-		success = CRYPTO_memcmp(digest, expected, sizeof(expected)) == 0;
-	}
-	else
-	{
-		memset(&as, 0, sizeof(as));
-		as.type = type;
-		as.data = (char *)hash;
-		success = Auth_Check(client, &as, pass);
-	}
+	memset(&as, 0, sizeof(as));
+	as.type = type;
+	as.data = (char *)hash;
+	success = Auth_Check(client, &as, pass);
 	udb_password_failure_record(profile_rec, client, success);
 	return success;
 }

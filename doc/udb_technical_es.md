@@ -4,7 +4,7 @@
 
 ## 1. Alcance
 
-UDB (Unreal DataBase) es un módulo global para UnrealIRCd 6 que mantiene y aplica una base de datos distribuida para registros de nick, canales, políticas por IP, ajustes, opciones por servidor y sanciones. La versión del módulo es **4.0.0-rc3** y el metadato de distribución declara **UnrealIRCd 6.2.x** como versión mínima (`min-unrealircd-version "6.2.*"`).
+UDB (Unreal DataBase) es un módulo global para UnrealIRCd 6 que mantiene y aplica una base de datos distribuida para registros de nick, canales, políticas por IP, ajustes, opciones por servidor y sanciones. La versión del módulo es **4.0.0-rc4** y el metadato de distribución declara **UnrealIRCd 6.2.x** como versión mínima (`min-unrealircd-version "6.2.*"`).
 
 La implementación canónica está dividida en `src/` y se amalgama de forma determinista en `dist/udb.c`. El módulo se registra como `third/udb` y utiliza el comando S2S `DB` como protocolo propio.
 
@@ -86,13 +86,16 @@ Contraseñas aceptadas:
 
 ```text
 argon2id:$argon2id$...
-sha256:<64 hex>
 crypt:<hash>
 ```
 
-Los tipos admitidos por `N::pass` son `argon2id`, `sha256` y `crypt`; su prefijo selecciona el algoritmo de autenticación. En SHA-256 se compara el SHA-256 hexadecimal de la contraseña enviada. `argon2id` es el formato recomendado para credenciales nuevas; `sha256` y `crypt` se mantienen por compatibilidad y deben migrarse en lugar de aprovisionarse para contraseñas nuevas. Las conexiones de cliente que envíen `/NICK nick:Password` o `/GHOST` deben usar TLS porque la contraseña proporcionada está presente en el comando IRC.
+`N::pass` admite `argon2id:$argon2id$…` o `crypt:` seguido de un hash no vacío; un registro con cualquier otro valor (incluida la forma `sha256:` eliminada) se rechaza. El hash que sigue al prefijo lo clasifica y verifica el propio UnrealIRCd (`Auth_AutoDetectHashType()` y `Auth_Check()`), nunca código de UDB. Cada prefijo admite exactamente un tipo nativo de UnrealIRCd: `crypt:` sólo bcrypt (`$2a$`, `$2b$`, `$2y$`) y `argon2id:` sólo Argon2id. Cualquier otro tipo detectado, incluidos Argon2 bajo `crypt:`, los hashes que dependen del `crypt()` del sistema (`$1$`, `$5$`, `$6$`, `$y$`, DES), los valores en texto plano, las huellas de certificado y los tipos que añadan versiones futuras de UnrealIRCd mientras UDB no los permita expresamente, se guarda y replica, pero nunca autentica en ningún nodo, de modo que todos los nodos dan el mismo resultado sea cual sea su plataforma. Usa Argon2id o bcrypt para las credenciales. Las conexiones de cliente que envíen `/NICK nick:Password` o `/GHOST` deben usar TLS porque la contraseña proporcionada está presente en el comando IRC.
 
-El control de fallos de contraseña usa una tabla de 256 entradas indexada conceptualmente por perfil/IP. El valor por defecto es `5:60` y puede configurarse con `udb::password-flood` o sustituirse en runtime mediante `S::flood`. Las entradas caducadas se reutilizan, pero una tabla activa llena falla de forma cerrada para una pareja perfil/IP nueva en vez de expulsar una entrada activa y permitir intentos de spray.
+#### Migración de contraseñas
+
+`sha256:` deja de estar soportado. Un nodo cuyo almacenamiento local contenga un registro `sha256:` se niega a abrirlo (`UDB_NATIVE_OPEN_FAILED`); entonces el módulo no carga, así que UnrealIRCd no arranca (o falla el rehash). Los snapshots o mutaciones que traigan `sha256:` se rechazan, por lo que en una red mixta un nodo actualizado nunca llega a READY mientras su autoridad conserve registros `sha256:`. Migra toda la red antes de actualizar cualquier nodo. Con el módulo anterior: ejecuta la reparación de contraseñas de Ares IRC Services (`UdbPasswordRepairSubscriber` reescribe como `crypt:$2y$…` los registros `sha256:` de los nicks que conoce) y borra o sustituye los `sha256:` que queden. Los registros `crypt:` no nativos no bloquean el arranque ni la sincronización, pero sus usuarios no podrán identificarse hasta que se sustituyan. La actualización no modifica los datos en disco, así que volver al módulo anterior es seguro.
+
+El control de fallos de contraseña usa una tabla de 256 entradas indexada conceptualmente por perfil/IP. El valor por defecto es `5:60` y puede configurarse con `udb::password-flood` o sustituirse en runtime mediante `S::flood`. Las entradas caducadas se reutilizan, pero una tabla activa llena falla de forma cerrada para una pareja perfil/IP nueva en vez de expulsar una entrada activa y permitir intentos de spray. Cada intento de contraseña, acierte o no y también los que frena este control, añade además 3 segundos de fake lag de UnrealIRCd a la conexión local (`add_fake_lag()`, el mecanismo que usa UnrealIRCd con un `OPER` fallido), de modo que cada conexión se frena sin importar a cuántos nicks apunte ni si conoce sus contraseñas. Una sola identificación queda por debajo del límite de 10 segundos de UnrealIRCd, así que normalmente los usuarios legítimos no notan retraso; los clientes exentos de fake lag (`immune:lag`) nunca se retrasan.
 
 #### Uso del nick
 
@@ -781,8 +784,7 @@ Sus nueve propiedades son cadenas. La entrada raíz opcional ilustra NONE.
 `pass` transmite la cadena completa `argon2id:$argon2id$…`, codificada en Base64,
 para la contraseña pública de ejemplo `EXAMPLE-ONLY-CHANGE-ME` y el salt
 `udb-example-salt`. No reutilices estas credenciales de demostración. Los hashes
-admitidos `sha256:` y `crypt:` usan el mismo envoltorio `!s`; usa Argon2id para
-credenciales nuevas. `forbid` y `suspend` afectan a otros nicks de demostración,
+`crypt:` usan el mismo envoltorio `!s`; usa Argon2id para credenciales nuevas. `forbid` y `suspend` afectan a otros nicks de demostración,
 no a `alice`.
 
 Valor pass decodificado (antes de Base64):

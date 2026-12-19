@@ -68,7 +68,7 @@ static UdbStorageResult udb_storage_orphan_remove(UdbStorageDirectory *directory
 	 * Windows. It never provisions/truncates a file, and retains exclusive access. */
 	UdbStorageResult result = udb_storage_file_open(directory, name, 3, &file);
 	if (result != UDB_STORAGE_OK)
-		return UDB_STORAGE_OK; /* Foreign, unsafe, locked or vanished: preserve. */
+		return UDB_STORAGE_OK;
 	UdbStoragePage page;
 	int owned = udb_storage_file_read(&file, 0, bytes, UDB_STORAGE_PAGE_SIZE) == UDB_STORAGE_OK &&
 				udb_storage_page_decode(bytes, UDB_STORAGE_PAGE_SIZE, &page) == UDB_STORAGE_OK &&

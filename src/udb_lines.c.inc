@@ -298,7 +298,6 @@ static UdbStorageResult udb_line_apply_profile(UdbStorageProfile *line_rec)
 	type = udb_line_type(line_rec);
 	if (!type || !strchr("GZSQF", type) || !udb_line_runtime_pattern(line_rec, pattern, sizeof(pattern)))
 		return UDB_STORAGE_CORRUPT;
-	/* Complete native profile validation preceded durable publication. */
 	expiry_state = udb_line_expiry(line_rec, &expires);
 	if (expiry_state < 0)
 	{
@@ -748,5 +747,4 @@ static void udb_lines_shutdown(void)
 static void udb_lines_init(ModuleInfo *modinfo)
 {
 	(void)modinfo;
-	/* The shared one-second sync event invokes the lightweight K expiry sweep. */
 }

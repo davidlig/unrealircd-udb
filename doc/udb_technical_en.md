@@ -4,7 +4,7 @@
 
 ## 1. Scope
 
-UDB (Unreal DataBase) is a global UnrealIRCd 6 module that maintains and applies a distributed database for nickname registrations, channels, per-IP policy, settings, per-server options, and network sanctions. The module version is **4.0.0-rc3** and the distribution metadata declares **UnrealIRCd 6.2.x** as its minimum version (`min-unrealircd-version "6.2.*"`).
+UDB (Unreal DataBase) is a global UnrealIRCd 6 module that maintains and applies a distributed database for nickname registrations, channels, per-IP policy, settings, per-server options, and network sanctions. The module version is **4.0.0-rc4** and the distribution metadata declares **UnrealIRCd 6.2.x** as its minimum version (`min-unrealircd-version "6.2.*"`).
 
 Canonical implementation sources live under `src/` and are deterministically amalgamated into `dist/udb.c`. The module is registered as `third/udb` and uses the S2S `DB` command for its protocol.
 
@@ -86,13 +86,16 @@ Accepted password forms:
 
 ```text
 argon2id:$argon2id$...
-sha256:<64 hex>
 crypt:<hash>
 ```
 
-The supported `N::pass` types are `argon2id`, `sha256`, and `crypt`; its prefix selects the authentication algorithm. SHA-256 compares the hexadecimal SHA-256 of the supplied password. `argon2id` is the recommended format for new credentials; `sha256` and `crypt` remain compatibility formats and should be migrated rather than provisioned for new passwords. Client connections that submit `/NICK nick:Password` or `/GHOST` must use TLS because the supplied password is present in the IRC command.
+`N::pass` accepts `argon2id:$argon2id$…` or `crypt:` followed by a non-empty hash; a record with any other value (including the removed `sha256:` form) is rejected. The hash after the prefix is classified and verified by UnrealIRCd itself (`Auth_AutoDetectHashType()` and `Auth_Check()`), never by UDB code. Each prefix allows exactly one native UnrealIRCd type: `crypt:` only bcrypt (`$2a$`, `$2b$`, `$2y$`) and `argon2id:` only Argon2id. Any other detected type, including Argon2 under `crypt:`, hashes that depend on the platform `crypt()` (`$1$`, `$5$`, `$6$`, `$y$`, DES), plaintext values, certificate fingerprints, and types added by future UnrealIRCd versions until UDB explicitly allows them, is stored and replicated but never authenticates, on any node, so every node gives the same result regardless of platform. Use Argon2id or bcrypt for credentials. Client connections that submit `/NICK nick:Password` or `/GHOST` must use TLS because the supplied password is present in the IRC command.
 
-Password failure throttling uses 256 slots conceptually keyed by profile/IP. The default is `5:60`; it can be configured with `udb::password-flood` and overridden at runtime by `S::flood`. Expired entries are reused, but a full active table fails closed for a new profile/IP pair instead of evicting an active entry and permitting spray attempts.
+#### Password migration
+
+`sha256:` is no longer supported. A node whose local store contains a `sha256:` record refuses to open it (`UDB_NATIVE_OPEN_FAILED`); the module then fails to load, so UnrealIRCd does not start (or the rehash fails). Snapshots or mutations carrying `sha256:` are rejected, so on a mixed network an upgraded node never becomes READY while its authority still holds `sha256:` records. Migrate the whole network before upgrading any node. With the previous module: run the Ares IRC Services password repair (`UdbPasswordRepairSubscriber` rewrites the `sha256:` records of the nicks it knows as `crypt:$2y$…`) and delete or replace any remaining `sha256:` records. Non-native `crypt:` records do not block startup or synchronization, but their users cannot identify until the records are replaced. The upgrade does not modify on-disk data, so rolling back to the previous module is safe.
+
+Password failure throttling uses 256 slots conceptually keyed by profile/IP. The default is `5:60`; it can be configured with `udb::password-flood` and overridden at runtime by `S::flood`. Expired entries are reused, but a full active table fails closed for a new profile/IP pair instead of evicting an active entry and permitting spray attempts. Every password attempt, successful or not and including one refused by this throttle, also adds 3 seconds of UnrealIRCd fake lag to the local connection (`add_fake_lag()`, the mechanism UnrealIRCd uses for a failed `OPER`), so each connection is slowed regardless of how many nicknames it targets or whether it knows their passwords. A single identification stays below UnrealIRCd's 10-second processing cutoff, so legitimate users are normally not delayed; clients exempt from fake lag (`immune:lag`) are never delayed.
 
 #### Using a registered nick
 
@@ -764,8 +767,8 @@ network's authorized values; HEL selectors must reflect the sender's actual stat
 All nine properties are strings. The optional root entry illustrates NONE.
 The `pass` below is the full `argon2id:$argon2id$…` string, Base64-encoded, for
 public example password `EXAMPLE-ONLY-CHANGE-ME` and salt `udb-example-salt`.
-Do not reuse these demonstration credentials. The supported `sha256:` and `crypt:`
-hash strings use the same `!s` envelope; use Argon2id for new credentials.
+Do not reuse these demonstration credentials. `crypt:` hash strings use the same
+`!s` envelope; use Argon2id for new credentials.
 `forbid` and `suspend` target separate demonstration nicks, not `alice`.
 
 Decoded pass value (before Base64):

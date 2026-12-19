@@ -223,7 +223,6 @@ static int udb_native_send_step(UdbNativeSendRound *round, Client *server, UdbNa
 			return 0;
 		size_t queued = DBufLength(&server->local->sendQ);
 		size_t maximum = get_sendq(server);
-		/* Reserve one maximum-sized row before advancing the iterator. */
 		if (queued >= maximum || maximum - queued < UDB_S2S_LINE_MAX)
 			return 1;
 		result = udb_storage_block_iterator_next(round->iterator, &record);

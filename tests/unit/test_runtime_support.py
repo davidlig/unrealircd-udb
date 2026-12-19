@@ -7,6 +7,8 @@ import sys
 
 import pytest
 
+from udb_test_support import node as node_module
+from udb_test_support.node import UdbNode
 from udb_test_support.runtime import OwnedProcess, Wire, encode_component
 from udb_test_support.native_reference import logical_digest
 
@@ -150,3 +152,92 @@ def test_owned_process_failed_launch_closes_log(tmp_path):
     with pytest.raises(FileNotFoundError):
         owner.start()
     assert owner.log_handle is None
+
+
+class _StubProc:
+    def __init__(self, returncode=None):
+        self.returncode = returncode
+
+    def poll(self):
+        return self.returncode
+
+
+class _StubOwner:
+    def __init__(self, returncode=None):
+        self.process = _StubProc(returncode)
+
+
+class _StubReadyClient:
+    def request(self, command, timeout=20):
+        if command == "OPER testoper operpass":
+            return [" 381 readiness :You are now an IRC operator"]
+        if command == "UDB STATUS":
+            return ["Database readiness: READY"]
+        raise AssertionError(f"unexpected command: {command}")
+
+
+def _make_stub_node(log_fn, client_fn, proc_returncode=None):
+    node = object.__new__(UdbNode)
+    node.process = _StubOwner(proc_returncode)
+    node.log_text = log_fn
+    node.client = client_fn
+    return node
+
+
+def test_wait_for_state_retries_transient_not_ready_rejection(monkeypatch):
+    monkeypatch.setattr(node_module.time, "sleep", lambda _seconds: None)
+    attempts = 0
+
+    def connect(nickname):
+        nonlocal attempts
+        assert nickname == "readiness"
+        attempts += 1
+        if attempts < 3:
+            raise ConnectionError(
+                "IRC peer closed the connection; "
+                "lines=['ERROR :Closing Link: readiness (UDB synchronization unavailable; "
+                "this server is temporarily not accepting new connections)']"
+            )
+        return _StubReadyClient()
+
+    node = _make_stub_node(lambda: "", connect)
+    assert node.wait_for_state("READY", timeout=5) == {"STATE": "READY"}
+    assert attempts == 3
+
+
+def test_wait_for_state_fails_immediately_on_unrelated_connection_error(monkeypatch):
+    monkeypatch.setattr(node_module.time, "sleep", lambda _seconds: None)
+    attempts = 0
+
+    def connect(nickname):
+        nonlocal attempts
+        assert nickname == "readiness"
+        attempts += 1
+        raise ConnectionError("IRC peer closed the connection; lines=[]")
+
+    node = _make_stub_node(lambda: "unexpected disconnect log marker", connect)
+    with pytest.raises(ConnectionError, match="unexpected disconnect log marker"):
+        node.wait_for_state("READY", timeout=5)
+    assert attempts == 1
+
+
+def test_wait_for_state_fails_immediately_when_process_exits(monkeypatch):
+    monkeypatch.setattr(node_module.time, "sleep", lambda _seconds: None)
+    attempts = 0
+    proc = _StubProc(None)
+
+    def connect(nickname):
+        nonlocal attempts
+        assert nickname == "readiness"
+        attempts += 1
+        proc.returncode = 1
+        raise ConnectionError("IRC peer closed the connection; lines=[]")
+
+    node = object.__new__(UdbNode)
+    node.process = type("Owner", (), {"process": proc})()
+    node.log_text = lambda: "fatal daemon exit log marker"
+    node.client = connect
+
+    with pytest.raises(RuntimeError, match="UnrealIRCd exited \\(1\\):\nfatal daemon exit log marker"):
+        node.wait_for_state("READY", timeout=5)
+    assert attempts == 1

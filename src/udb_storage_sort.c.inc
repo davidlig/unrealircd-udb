@@ -219,7 +219,6 @@ static int udb_storage_sort_compare(UdbStorageSortTable *table, const UdbStorage
 	UdbStorageRecord left, right;
 	if (a->partition != b->partition)
 		return a->partition < b->partition ? -1 : 1;
-	/* Entries were validated before admission and their copied bytes are private. */
 	if (udb_storage_record_decode(table->bytes + a->offset, a->length, &left) != UDB_STORAGE_OK ||
 		udb_storage_record_decode(table->bytes + b->offset, b->length, &right) != UDB_STORAGE_OK)
 		abort();
@@ -470,7 +469,6 @@ static UdbStorageResult udb_storage_sort_scan_step(UdbStorageSort *sort)
 {
 	UdbStorageRecord record;
 	UdbStorageResult result;
-	/* Bounded CPU/read work too: at most 65,536 records per scan job. */
 	for (unsigned int i = 0; i < 65536; i++)
 	{
 		unsigned int partition, slot;
@@ -573,7 +571,6 @@ static UdbStorageResult udb_storage_sort_step(UdbStorageSort *sort)
 			result = udb_storage_raw_writer_add(sort->writer, sort->bytes, length);
 		if (result == UDB_STORAGE_LIMIT)
 		{
-			/* Conservative reserve for the eventual run-directory COW path. */
 			uint64_t size;
 			UdbStorageResult sized = udb_storage_file_size(sort->files + sort->output, &size);
 			if (sized != UDB_STORAGE_OK)
